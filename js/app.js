@@ -540,7 +540,7 @@
       <span class="ticker-symbol">${esc(s.kod)}</span>
       <span class="ticker-price">${rm(price)}</span>
       <span class="ticker-delta ${isUp ? 'up' : 'down'}">${esc(deltaText)}</span>
-      <span style="opacity:0.78;">Beli: ${rm(s.hargaBeli)} · Jual: ${rm(s.hargaJual)}</span>
+      <span class="ticker-spread">Beli: ${rm(s.hargaBeli)} · Jual: ${rm(s.hargaJual)}</span>
     `;
 
     document.getElementById('stockSymbol').textContent = `${s.kod} · ${s.bursa}`;
@@ -782,26 +782,31 @@
         <div style="font-size:0.78rem; color:var(--ink-muted);">Waktu semasa Malaysia (MYT): ${esc(live.today)}, ${esc(live.timeLabel)}</div>
       </div>
       <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:10px; color:var(--green-deep);">Jadual Waktu Kerja Harian</h4>
-      <table class="hours-table">
-        <thead>
-          <tr><th>Hari</th><th>Waktu Operasi</th><th>Status</th><th>Nota</th></tr>
-        </thead>
-        <tbody>
-          ${DAYS.map((day) => {
-            const row = hours.find((h) => h.hari === day) || { hari: day, buka: '-', tutup: '-', status: 'Tutup', nota: '-' };
-            const isToday = day === live.today;
-            const isClosed = String(row.status).toLowerCase() === 'tutup';
-            return `
-              <tr class="${isToday ? 'today' : ''}">
-                <td>${esc(day)}${isToday ? ' (Hari Ini)' : ''}</td>
-                <td style="font-variant-numeric:tabular-nums;">${isClosed ? '-' : `${esc(row.buka)} – ${esc(row.tutup)}`}</td>
-                <td>${esc(row.status)}</td>
-                <td style="color:var(--ink-muted); font-size:0.8rem;">${esc(row.nota || '-')}</td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="hours-table">
+          <thead>
+            <tr><th>Hari</th><th>Waktu Operasi</th><th>Status</th><th class="col-nota">Nota</th></tr>
+          </thead>
+          <tbody>
+            ${DAYS.map((day) => {
+              const row = hours.find((h) => h.hari === day) || { hari: day, buka: '-', tutup: '-', status: 'Tutup', nota: '-' };
+              const isToday = day === live.today;
+              const isClosed = String(row.status).toLowerCase() === 'tutup';
+              return `
+                <tr class="${isToday ? 'today' : ''}">
+                  <td>
+                    <div>${esc(day)}${isToday ? ' <span class="today-tag">(Hari Ini)</span>' : ''}</div>
+                    ${row.nota ? `<div class="mobile-nota">${esc(row.nota)}</div>` : ''}
+                  </td>
+                  <td class="hours-time">${isClosed ? '-' : `${esc(row.buka)} – ${esc(row.tutup)}`}</td>
+                  <td>${esc(row.status)}</td>
+                  <td class="col-nota" style="color:var(--ink-muted); font-size:0.8rem;">${esc(row.nota || '-')}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
     `;
 
     const staff = (state.Staf || []).filter((s) => String(s.outletId) === String(outlet.id));
@@ -1685,8 +1690,16 @@
   function bindEvents() {
     const btnMobile = document.getElementById('btnMobileMenu');
     const mobileNav = document.getElementById('mobileNav');
-    btnMobile.addEventListener('click', () => mobileNav.classList.toggle('open'));
-    mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.classList.remove('open')));
+    btnMobile.addEventListener('click', () => {
+      const isOpen = mobileNav.classList.toggle('open');
+      btnMobile.setAttribute('aria-expanded', String(isOpen));
+    });
+    mobileNav.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        btnMobile.setAttribute('aria-expanded', 'false');
+      })
+    );
 
     // Video play handler (strict allowlist)
     document.getElementById('btnPlayVideo').addEventListener('click', () => {
