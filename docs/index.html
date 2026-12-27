@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; object-src 'none';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Panduan Bina Website Perniagaan dengan Gemini — Slaid</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23006241'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23f2f0eb' stroke-width='1.5'/%3E%3Cpath d='M10.5 15.5h9a4.2 4.2 0 0 1-4.2 4.2h-.6a4.2 4.2 0 0 1-4.2-4.2Z' fill='%23f2f0eb'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-deep: #1e3932;
+      --green-house: #006241;
+      --green-accent: #00754a;
+      --green-sage: #e4ebe6;
+      --gold: #cba258;
+      --gold-soft: #f5efe0;
+      --cream: #f2f0eb;
+      --cream-light: #f8f6f2;
+      --white: #ffffff;
+      --stone: #dfd9cf;
+      --ink: #1e1e1e;
+      --ink-soft: #4a4843;
+      --ink-muted: #6c6961;
+      --danger: #b42318;
+      --danger-bg: #fbeaea;
+      --code-bg: #15241f;
+      --code-ink: #e8f1ec;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--green-deep);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .deck-shell {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      background: var(--cream);
+    }
+
+    /* Top Chrome */
+    .deck-topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--stone);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      letter-spacing: 0.04em;
+    }
+
+    .deck-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-house);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .deck-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid var(--stone);
+      background: var(--white);
+      color: var(--green-deep);
+      transition: all 180ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--green-house);
+      background: var(--cream-light);
+    }
+
+    .pill-btn.primary {
+      background: var(--green-house);
+      border-color: var(--green-house);
+      color: var(--white);
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--green-deep);
+    }
+
+    /* Progress Track */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--gold);
+      transition: width 320ms var(--ease);
+      z-index: 50;
+    }
+
+    /* Viewport & Slides */
+    .slides-stage {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 24px clamp(20px, 5vw, 60px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 320ms var(--ease), transform 360ms var(--ease);
+      background: var(--cream);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      transform: translateX(-36px);
+    }
+
+    .slide.theme-dark {
+      background: var(--green-deep);
+      color: var(--white);
+    }
+
+    .slide.theme-light {
+      background: var(--white);
+    }
+
+    .slide.theme-sage {
+      background: var(--green-sage);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: auto;
+      padding: 8px 0;
+    }
+
+    /* Typography */
+    .kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green-house);
+      margin-bottom: 8px;
+    }
+
+    .theme-dark .kicker {
+      color: var(--gold);
+    }
+
+    .slide h1 {
+      font-size: clamp(2rem, 4.6vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      max-width: 18ch;
+    }
+
+    .slide h2 {
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: var(--green-deep);
+      margin-bottom: 8px;
+    }
+
+    .theme-dark h2 {
+      color: var(--white);
+    }
+
+    .lead {
+      font-size: clamp(0.92rem, 1.2vw, 1.05rem);
+      line-height: 1.56;
+      color: var(--ink-soft);
+      max-width: 68ch;
+      margin-bottom: 18px;
+    }
+
+    .theme-dark .lead {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    /* Layout Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .grid-2 > *,
+    .grid-2-eq > *,
+    .grid-3 > *,
+    .flow-grid > *,
+    .checklist > * {
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--stone);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .theme-light .card {
+      background: var(--cream-light);
+    }
+
+    .card h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--green-deep);
+      margin-bottom: 10px;
+    }
+
+    .card p, .card li {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .clean-list li {
+      position: relative;
+      display: block;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.52;
+      overflow-wrap: anywhere;
+    }
+
+    .clean-list li::before {
+      content: '●';
+      position: absolute;
+      left: 0;
+      top: 0.45em;
+      color: var(--green-house);
+      font-size: 0.56rem;
+      line-height: 1;
+    }
+
+    .clean-list.danger li::before {
+      content: '✕';
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 800;
+      top: 0.25em;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: rgba(30, 57, 50, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+
+    .theme-dark code {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-deep);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    /* Prompt / Code Card */
+    .prompt-box {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 28px rgba(15, 28, 23, 0.14);
+    }
+
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .prompt-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .copy-btn {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      transition: background 180ms var(--ease);
+    }
+
+    .copy-btn:hover {
+      background: var(--green-house);
+    }
+
+    .copy-btn.copied {
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    .prompt-body {
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      line-height: 1.54;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .tip-bar {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid #e5d2a4;
+      font-size: 0.84rem;
+      color: #543e10;
+      line-height: 1.5;
+    }
+
+    .danger-bar {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid #f3c4bf;
+      font-size: 0.84rem;
+      color: #7a1c15;
+      line-height: 1.5;
+    }
+
+    /* Interactive Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--white);
+      border: 1px solid var(--stone);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease), background 180ms var(--ease);
+    }
+
+    .check-item:hover {
+      border-color: var(--green-house);
+    }
+
+    .check-item.done {
+      background: var(--green-sage);
+      border-color: var(--green-house);
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--green-house);
+      flex-shrink: 0;
+    }
+
+    .check-item strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--green-deep);
+    }
+
+    .check-item span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Cover Stats */
+    .cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .cover-meta strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .cover-meta span {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.76);
+    }
+
+    /* Bottom Navigation */
+    .deck-footer {
+      background: var(--white);
+      border-top: 1px solid var(--stone);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 20;
+    }
+
+    .slide-counter {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--stone);
+      transition: all 220ms var(--ease);
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--green-house);
+    }
+
+    /* Slide Index Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 29, 24, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-box {
+      background: var(--white);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .overview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .overview-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .ov-item {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--stone);
+      background: var(--cream-light);
+      transition: all 160ms var(--ease);
+    }
+
+    .ov-item:hover, .ov-item.active {
+      border-color: var(--green-house);
+      background: var(--green-sage);
+    }
+
+    .ov-item small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--green-house);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .ov-item strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 860px) {
+      .grid-2, .grid-2-eq, .grid-3, .flow-grid, .checklist, .overview-list {
+        grid-template-columns: 1fr;
+      }
+      .slide {
+        justify-content: flex-start;
+        padding: 22px 18px 28px;
+      }
+      .prompt-body {
+        font-size: 0.74rem;
+        max-height: 290px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .deck-topbar {
+        padding: 10px 14px;
+      }
+      .deck-brand span.brand-label {
+        display: none;
+      }
+      .deck-footer {
+        padding: 10px 14px;
+      }
+      .dots {
+        display: none;
+      }
+    }
+
+    /* Print to PDF Support */
+    @media print {
+      html, body {
+        overflow: visible;
+        height: auto;
+        background: #ffffff;
+      }
+      .deck-topbar, .deck-footer, .progress-bar, .overview-modal, .copy-btn {
+        display: none !important;
+      }
+      .deck-shell {
+        display: block;
+        height: auto;
+      }
+      .slides-stage {
+        overflow: visible;
+        height: auto;
+      }
+      .slide {
+        position: static;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto;
+        page-break-after: always;
+        min-height: 100vh;
+        padding: 36px;
+      }
+      .prompt-body {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <div class="deck-shell">
+    <!-- Top Chrome -->
+    <header class="deck-topbar">
+      <div class="deck-brand">
+        <span class="deck-dot">K8</span>
+        <span class="brand-label">PANDUAN PROMPT WEBSITE PERNIAGAAN</span>
+      </div>
+      <div class="deck-top-actions">
+        <button type="button" class="pill-btn" id="btnOverview">Senarai Slaid</button>
+        <button type="button" class="pill-btn primary" id="btnPrint">Cetak / PDF</button>
+      </div>
+    </header>
+
+    <!-- Slides Stage -->
+    <main class="slides-stage" id="stage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide theme-dark active" data-title="Kulit Utama">
+        <div class="slide-inner">
+          <span class="kicker">Bengkel Ringkas · AI &amp; Web</span>
+          <h1>Cara Prompt Bina Website Perniagaan dengan Gemini</h1>
+          <p class="lead">Panduan langkah demi langkah daripada berbual tentang jenama kedai &amp; WhatsApp, menyiapkan <code>business.md</code>, <code>product.md</code> / JSON, membina website HTML yang kemas, menyemak keselamatan di GitHub, sehingga siap mesra telefon.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn primary" style="padding:12px 24px; font-size:0.9rem; background:var(--white); color:var(--green-deep); border-color:var(--white);" id="btnStart">Mula Sekarang →</button>
+            <button type="button" class="pill-btn" style="padding:12px 22px; font-size:0.9rem; background:transparent; color:var(--white); border-color:rgba(255,255,255,0.45);" id="btnOpenIndex">Lihat Semua 10 Slaid</button>
+          </div>
+          <div class="cover-meta">
+            <div><strong>6 Fasa</strong><span>Dari idea hingga live</span></div>
+            <div><strong>7 Prompt</strong><span>Sedia salin &amp; guna</span></div>
+            <div><strong>Selamat</strong><span>Tiada info leak GitHub</span></div>
+            <div><strong>Mobile-First</strong><span>Sesuai skrin telefon</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: OVERVIEW FLOW -->
+      <section class="slide theme-light" data-title="Peta Aliran 6 Fasa">
+        <div class="slide-inner">
+          <span class="kicker">Peta Aliran</span>
+          <h2>6 Fasa Bina Website Tanpa Pening</h2>
+          <p class="lead">Jangan terus minta AI buat kod! Sediakan dokumen perniagaan yang jelas dahulu supaya hasil website tepat, konsisten, dan tidak kelihatan seperti <em>AI slop</em>.</p>
+          <div class="flow-grid">
+            <div class="card">
+              <span class="step-num">1</span>
+              <h3>Bincang Jenama &amp; WhatsApp</h3>
+              <p>Ceritakan identiti kedai, pelanggan sasaran, lokasi, waktu operasi dan nombor WhatsApp rasmi kepada Gemini.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">2</span>
+              <h3>Siapkan <code>business.md</code></h3>
+              <p>Kumpulkan semua fakta kedai dalam satu fail rujukan rasmi termasuk cerita jenama, polisi &amp; pautan WhatsApp.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">3</span>
+              <h3><code>product.md</code> / JSON</h3>
+              <p>Guna Markdown untuk katalog kecil, atau <code>products.json</code> apabila item banyak dan perlukan tapisan/carian.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">4</span>
+              <h3>Prompt Bina Website</h3>
+              <p>Arahkan Gemini bina HTML/CSS/JS berdasarkan dua fail tersebut dengan gaya editorial kemas dan CTA jelas.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">5</span>
+              <h3>Audit Keselamatan</h3>
+              <p>Buang kata laluan, API key, ID Google Sheet &amp; nombor peribadi sebelum <code>git push</code> ke GitHub.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">6</span>
+              <h3>Mobile &amp; Deploy</h3>
+              <p>Uji skrin telefon <code>375px</code>, baiki susunan menu/jadual, kemudian terbitkan ke GitHub Pages.</p>
+            </div>
+          </div>
+          <div class="tip-bar"><strong>Peraturan emas:</strong> Kualiti website bergantung pada kualiti konteks. 10 minit menulis <code>business.md</code> + <code>products.json</code> menjimatkan berjam-jam membetulkan reka bentuk.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: FASA 1 - JENAMA & WHATSAPP -->
+      <section class="slide" data-title="Fasa 1: Bincang Jenama">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 1 · Strategi Jenama</span>
+          <h2>Bercakap dengan Gemini Tentang Kedai Anda</h2>
+          <p class="lead">Mulakan sebagai rakan bisnes. Jangan terus minta kod HTML. Biar Gemini bertanya soalan penting untuk mengunci identiti kedai dan cara pelanggan menghubungi anda.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Maklumat Wajib Anda Kongsi</h3>
+              <ul class="clean-list">
+                <li><strong>Nama &amp; cerita kedai:</strong> apa yang membezakan anda dari pesaing?</li>
+                <li><strong>Pelanggan sasaran:</strong> pekerja pejabat, keluarga, pelajar, atau pemborong?</li>
+                <li><strong>Nombor WhatsApp rasmi:</strong> guna format antarabangsa <code>60123456789</code> (bukan <code>012-...</code>) supaya terus boleh buat pautan <code>https://wa.me/60123456789</code>.</li>
+                <li><strong>Lokasi &amp; waktu operasi:</strong> hari buka, masa buka/tutup, servis COD / <em>walk-in</em>.</li>
+                <li><strong>Gaya visual:</strong> contoh warna jenama &amp; suasana (moden, hangat, minimalis, klasik).</li>
+              </ul>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #1 · Mulakan Perbualan Jenama</span>
+                <button type="button" class="copy-btn" data-copy="p1">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p1">Saya mahu membina jenama dan website perniagaan.
+Bertindak sebagai perunding jenama dan pereka web kanan.
+
+Maklumat awal kedai saya:
+- Nama kedai: [Nama Kedai Anda]
+- Jenis perniagaan: [Contoh: Kafe kopi Hainan & roti bakar]
+- Lokasi / kawasan liputan: [Bandar / Negeri]
+- Waktu operasi: [Contoh: Isnin–Ahad, 8 pagi – 10 malam]
+- Nombor telefon / WhatsApp rasmi: [601XXXXXXXX]
+- Pelanggan utama: [Contoh: Pekerja pejabat & keluarga]
+- Gaya rujukan: [Contoh: Bersih & elegan ala Starbucks, bukan AI slop]
+
+Tolong tanya saya 8 soalan penting sahaja (satu pusingan) tentang kekuatan produk, nada jenama, promosi utama, dan tindakan utama yang pelanggan patut buat di website (contoh: WhatsApp untuk tempahan).</pre>
+            </div>
+          </div>
+          <div class="tip-bar"><strong>Tip WhatsApp:</strong> Gunakan nombor <strong>WhatsApp Business rasmi kedai</strong> sahaja — elakkan memaparkan nombor peribadi pemilik atau pekerja di laman awam.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: FASA 2 - BUSINESS.MD -->
+      <section class="slide theme-light" data-title="Fasa 2: Fail business.md">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 2 · Dokumen Rujukan</span>
+          <h2>Hasilkan Fail <code>business.md</code></h2>
+          <p class="lead">Selepas anda menjawab soalan Gemini, minta Gemini merumuskan semua fakta perniagaan menjadi satu fail bersih <code>business.md</code>. Fail ini menjadi “otak” kepada semua halaman website anda.</p>
+          <div class="grid-2">
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #2 · Jana business.md</span>
+                <button type="button" class="copy-btn" data-copy="p2">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p2">Berdasarkan semua jawapan saya tadi, hasilkan fail Markdown lengkap bernama `business.md`.
+
+Wajib masukkan seksyen berikut:
+1. Ringkasan Jenama (nama, slogan, cerita ringkas, nilai utama)
+2. Pelanggan Sasaran & Nada Penulisan (Bahasa Melayu santai profesional)
+3. Hubungan Rasmi:
+   - Telefon kedai
+   - Pautan WhatsApp sedia klik (format https://wa.me/60...)
+   - Mesej auto WhatsApp (pre-filled text)
+   - Alamat, pautan Google Maps & waktu operasi Isnin–Ahad
+4. Senarai Cawangan / Kawasan Liputan (jika ada)
+5. Palet Warna (hex code), Gaya Tipografi & Arah Fotografi
+6. Struktur Seksyen Website (Hero, Tentang, Produk, Promo, Hubungi)
+7. Peraturan Privasi (JANGAN masukkan nombor peribadi staf, kata laluan atau ID database).
+
+Output dalam satu blok kod Markdown sahaja supaya saya boleh simpan terus.</pre>
+            </div>
+            <div class="card">
+              <h3>Contoh Struktur Ringkas <code>business.md</code></h3>
+              <div class="prompt-box" style="margin-top:8px;">
+                <div class="prompt-head">
+                  <span class="prompt-label">business.md</span>
+                  <button type="button" class="copy-btn" data-copy="sampleBiz">Salin Contoh</button>
+                </div>
+                <pre class="prompt-body" id="sampleBiz"># KopiKu8
+Slogan: Tradisi Hainan, Dihidangkan Moden.
+
+## Hubungan Rasmi
+- WhatsApp: https://wa.me/60123456789?text=Hai%20KopiKu8%2C%20saya%20nak%20bertanya%20menu
+- Emel: hello@jenamaanda.my
+- Alamat: Jalan Contoh, 50450 Kuala Lumpur
+
+## Waktu Operasi
+- Isnin–Jumaat: 08:00 – 22:00
+- Sabtu–Ahad: 08:30 – 23:00
+
+## Identiti Visual
+- Utama: #1e3932 (Hijau Hutan)
+- Sekunder: #f2f0eb (Krim Hangat)
+- Aksen: #cba258 (Emas Panggang)</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: FASA 3A - PRODUCT.MD -->
+      <section class="slide" data-title="Fasa 3: Fail product.md">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 3A · Katalog Ringkas</span>
+          <h2>Susun Produk dalam <code>product.md</code></h2>
+          <p class="lead">Jika kedai anda mempunyai sekitar <strong>5 hingga 25 produk/menu</strong>, fail <code>product.md</code> sangat mudah dibaca, disunting manusia, dan difahami AI.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Bila Sesuai Guna <code>product.md</code>?</h3>
+              <ul class="clean-list">
+                <li>Menu kafe, gerai, bakeri atau kedai makan bersaiz kecil–sederhana.</li>
+                <li>Senarai servis (contoh: pakej fotografi, servis penghawa dingin, kursus).</li>
+                <li>Penerangan pendek, harga jelas (<code>RM</code>), dan tag promosi seperti <em>Paling Laris</em> atau <em>Baru</em>.</li>
+              </ul>
+              <h3 style="margin-top:16px;">Medan Wajib Setiap Item</h3>
+              <ul class="clean-list">
+                <li>ID ringkas, Nama, Kategori, Harga Asal (RM), Harga Promo (RM)</li>
+                <li>Saiz / Unit, Penerangan 1 ayat, Status (<code>Tersedia</code> / <code>Habis</code>)</li>
+                <li>Nama fail gambar (contoh: <code>assets/images/kopi-ais.jpg</code>)</li>
+              </ul>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #3 · Jana product.md</span>
+                <button type="button" class="copy-btn" data-copy="p3">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p3">Berdasarkan maklumat menu/produk saya di bawah, susun menjadi fail Markdown bersih bernama `product.md`.
+
+Gunakan jadual Markdown dengan lajur:
+| ID | Nama | Kategori | Harga (RM) | Harga Promo (RM) | Saiz | Tag | Status | Gambar | Penerangan |
+
+Peraturan:
+- Pastikan harga dalam format nombor 2 titik perpuluhan (contoh: 12.90).
+- Penerangan ringkas, menyelerakan/meyakinkan (maksimum 18 patah perkataan).
+- Jangan reka bahan, sijil halal atau diskaun yang saya tidak nyatakan.
+- Jika produk saya lebih daripada 25 item, cadangkan saya tukar ke format `products.json`.
+
+Senarai mentah produk saya:
+[Tampal senarai produk / harga anda di sini]</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: FASA 3B - PRODUCTS.JSON -->
+      <section class="slide theme-sage" data-title="Fasa 3B: products.json">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 3B · Katalog Besar</span>
+          <h2>Produk Banyak? Tukar ke <code>products.json</code></h2>
+          <p class="lead">Untuk <strong>25 hingga ribuan produk</strong>, JSON jauh lebih kemas daripada Markdown — senang ditapis mengikut kategori, dicari secara langsung, dan diimport ke Google Sheet atau pangkalan data.</p>
+          <div class="grid-2">
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #4 · Tukar ke products.json</span>
+                <button type="button" class="copy-btn" data-copy="p4">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p4">Tukarkan katalog produk dalam `product.md` (atau senarai mentah saya) kepada fail JSON sah bernama `products.json`.
+
+Keperluan skema:
+- Guna kunci konsisten (camelCase, tiada ruang kosong).
+- `price` & `promoPrice` wajib jenis number (bukan string "RM 12").
+- `inStock` wajib boolean (`true` / `false`).
+- Masukkan `whatsappText` supaya butang pesan terus buka WhatsApp dengan nama produk.
+- Sahkan tiada koma berlebihan (trailing comma) atau aksara pelik.
+- Beri 1 contoh ringkas skrip Python/JS jika saya mahu tambah produk baharu kemudian.</pre>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Contoh Skema products.json</span>
+                <button type="button" class="copy-btn" data-copy="sampleJson">Salin JSON</button>
+              </div>
+              <pre class="prompt-body" id="sampleJson">[
+  {
+    "id": "kopi-001",
+    "name": "Kopi C Ais Signature",
+    "category": "Kopi Ais",
+    "price": 12.90,
+    "promoPrice": 10.90,
+    "size": "Large 16oz",
+    "badge": "Pilihan Barista",
+    "inStock": true,
+    "image": "assets/images/menu-iced-kopi.jpg",
+    "description": "Kopi Hainan sejuk pekat dan susu sejat berkrim.",
+    "whatsappText": "Hai, saya nak pesan Kopi C Ais Signature"
+  }
+]</pre>
+            </div>
+          </div>
+          <div class="tip-bar"><strong>Kelebihan JSON:</strong> Website boleh baca terus <code>fetch('data/products.json')</code> dan memaparkan 200+ item tanpa perlu mengedit fail HTML satu per satu.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: FASA 4 - BINA WEBSITE -->
+      <section class="slide theme-light" data-title="Fasa 4: Bina Website">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 4 · Pembinaan Website</span>
+          <h2>Arahan Lengkap Untuk Bina Website (Bukan AI Slop)</h2>
+          <p class="lead">Lampirkan <code>business.md</code> dan <code>product.md</code> (atau <code>products.json</code>), kemudian beri arahan teknikal &amp; visual yang spesifik supaya hasilnya setaraf jenama sebenar.</p>
+          <div class="grid-2">
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #5 · Arahan Bina Website</span>
+                <button type="button" class="copy-btn" data-copy="p5">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p5">Gunakan `business.md` dan `products.json` yang saya berikan untuk membina website perniagaan saya.
+
+Keperluan teknikal:
+- HTML5, Vanilla CSS & Vanilla JS tulen (ringan, pantas, sedia GitHub Pages).
+- Tiada framework berat kecuali saya minta.
+- Semua teks dalam Bahasa Melayu yang semula jadi dan ringkas.
+
+Arah reka bentuk (WAJIB bukan AI slop):
+- Gaya editorial bersih ala jenama besar (contoh: Starbucks), ruang kosong seimbang.
+- Elakkan warna ungu gelap, glowing neon, gradient teks, atau kad bertindih berlebihan.
+- Susunan: Header ringkas → Hero 50/50 → Katalog berpenapis & carian → Promosi → Waktu Operasi & Lokasi → Butang WhatsApp rasmi → Footer kemas.
+- Pastikan semua pautan WhatsApp guna `https://wa.me/...` dengan `rel="noopener noreferrer"`.
+
+Berikan struktur folder penuh dan kod lengkap bagi setiap fail.</pre>
+            </div>
+            <div class="card">
+              <h3>Ciri Wajib Supaya Nampak Profesional</h3>
+              <ul class="clean-list">
+                <li><strong>Hierarki visual jelas:</strong> satu tajuk utama (<code>&lt;h1&gt;</code>), satu CTA utama, kontras warna tinggi.</li>
+                <li><strong>Gambar konsisten:</strong> saiz nisbah sama (<code>1:1</code> untuk produk, <code>4:3</code> / <code>16:9</code> untuk hero &amp; banner).</li>
+                <li><strong>Tiada teks palsu:</strong> jangan guna <em>Lorem Ipsum</em> atau nombor telefon rekaan yang tertinggal.</li>
+                <li><strong>Fokus tujuan utama:</strong> buang butang yang tidak penting dari header supaya pelanggan terus ke menu &amp; WhatsApp.</li>
+                <li><strong>Aksesibiliti asas:</strong> tag <code>alt</code> pada gambar, <code>aria-label</code> pada butang ikon, dan fokus papan kekunci.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: FASA 5 - KESELAMATAN & GITHUB -->
+      <section class="slide" data-title="Fasa 5: Keselamatan GitHub">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 5 · Keselamatan Wajib</span>
+          <h2>Pastikan Secure &amp; Tiada Info Leak di GitHub</h2>
+          <p class="lead">Repositori GitHub awam boleh dibaca sesiapa sahaja termasuk bot pengimbas rahsia. Jalankan semakan keselamatan ini <strong>sebelum setiap <code>git push</code></strong>.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Perkara DILARANG Dalam Repo Awam</h3>
+              <ul class="clean-list danger">
+                <li>Emel, kata laluan admin, token API, atau kunci rahsia dalam HTML/JS.</li>
+                <li>ID Google Sheet, URL database dalaman, atau fail <code>.env</code>.</li>
+                <li>Butang <code>Log Masuk Admin</code> atau status <code>CMS / Segerak Sheet</code> pada laman awam.</li>
+                <li>Nombor telefon bimbit peribadi staf (guna hotline / sambungan rasmi).</li>
+                <li>Menerbitkan skrip backend (<code>Code.gs</code>) atau nota dalaman ke GitHub Pages.</li>
+              </ul>
+              <div class="danger-bar"><strong>Ingat:</strong> Memadam rahsia dalam commit baharu tidak memadamnya dari sejarah Git lama. Sentiasa tukar (<em>rotate</em>) token jika pernah terdedah!</div>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #6 · Audit Keselamatan Kod</span>
+                <button type="button" class="copy-btn" data-copy="p6">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p6">Lakukan audit keselamatan penuh pada semua fail website saya sebelum push ke GitHub.
+
+Semak dan betulkan perkara berikut:
+1. Cari &amp; buang sebarang hardcoded password, emel admin, API key, token, atau ID Google Sheet/database.
+2. Buang semua badge/status dalaman (CMS, sync database) dan butang admin daripada antaramuka awam.
+3. Tambah `Content-Security-Policy` (CSP) &amp; `Referrer-Policy` dalam `&lt;head&gt;`.
+4. Tapis semua input/URL dinamik (elak XSS, `javascript:` URL, CSS injection) dan tambah `rel="noopener noreferrer"` pada `target="_blank"`.
+5. Jika ada eksport CSV / Google Sheet, lindungi daripada Formula Injection (`=`, `+`, `-`, `@`).
+6. Jika guna GitHub Pages Action, salin fail awam sahaja (`index.html`, `css/`, `js/`, `assets/`) ke `_site/`.
+7. Senaraikan semua risiko baki yang perlukan tindakan manual saya.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: FASA 6 - MOBILE RESPONSIVE -->
+      <section class="slide theme-light" data-title="Fasa 6: Mobile Responsive">
+        <div class="slide-inner">
+          <span class="kicker">Fasa 6 · Pengalaman Telefon</span>
+          <h2>Wajib Mobile Responsive &amp; Sedap Dipakai</h2>
+          <p class="lead">Majoriti pelanggan Malaysia membuka pautan dari WhatsApp atau Instagram menggunakan telefon. Website yang cantik di laptop tetapi pecah di telefon akan menghilangkan jualan.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Standard UI/UX Telefon (<code>375px – 430px</code>)</h3>
+              <ul class="clean-list">
+                <li><strong>Sifar scroll melintang:</strong> pastikan <code>scrollWidth &lt;= innerWidth</code> dengan <code>overflow-x: clip</code> &amp; <code>min-width: 0</code>.</li>
+                <li><strong>Header nipis (~64px):</strong> logo + ikon hamburger sahaja — jangan sumbat banyak butang.</li>
+                <li><strong>Katalog 2-lajur:</strong> nampak seperti aplikasi moden, kurang letih menatal.</li>
+                <li><strong>Tab boleh skrol:</strong> kategori menu &amp; cawangan dalam satu baris melintang.</li>
+                <li><strong>Jadual selamat:</strong> bungkus <code>&lt;table&gt;</code> dalam <code>overflow-x: auto</code> supaya tidak pecahkan kad.</li>
+                <li><strong>Sasaran sentuhan:</strong> butang minima <code>40px</code> tinggi dengan jarak selesa.</li>
+              </ul>
+            </div>
+            <div class="prompt-box">
+              <div class="prompt-head">
+                <span class="prompt-label">Prompt #7 · Audit &amp; Baiki Mobile View</span>
+                <button type="button" class="copy-btn" data-copy="p7">Salin Prompt</button>
+              </div>
+              <pre class="prompt-body" id="p7">Semak dan kemaskini CSS supaya website ini 100% mobile responsive dan selesa digunakan pada skrin telefon 375x812 dan 390x844.
+
+Wajib pastikan:
+1. Tiada horizontal overflow di mana-mana seksyen atau jadual.
+2. Header padat dan kemas (logo + menu hamburger sahaja pada mobile).
+3. Bar navigasi kategori & pilihan cawangan boleh diskrol melintang dengan kemas.
+4. Grid produk 2-lajur kemas dengan teks penerangan dipotong rapi (`-webkit-line-clamp: 2`, `flex: 0 0 auto`).
+5. Semua jadual dibungkus dalam `.table-scroll` (`overflow-x: auto`).
+6. Butang CTA mudah ditekan ibu jari dan modal mesra skrin kecil.
+7. Uji semula pada viewport 375x812 dan laporkan jika masih ada teks terpotong.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: INTERACTIVE LAUNCH CHECKLIST -->
+      <section class="slide theme-dark" data-title="Senarai Semak Lancar">
+        <div class="slide-inner">
+          <span class="kicker">Sedia Dilancarkan</span>
+          <h2>Senarai Semak Sebelum Kongsi Link Kedai</h2>
+          <p class="lead">Tanda setiap item di bawah sebelum anda meletakkan pautan website di bio Instagram, Google Business Profile dan WhatsApp Business. <span id="checkCount" style="color:var(--gold); font-weight:700;">0/8 siap</span></p>
+          <div class="checklist" id="checklist">
+            <label class="check-item"><input type="checkbox" data-key="c1" /><div><strong><code>business.md</code> lengkap</strong><span>Nama, cerita, alamat, waktu kerja &amp; WhatsApp rasmi disahkan.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c2" /><div><strong><code>product.md</code> / <code>products.json</code> sah</strong><span>Harga RM tepat, gambar konsisten, tiada item palsu.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c3" /><div><strong>Pautan WhatsApp diuji</strong><span>Klik butang WhatsApp terus buka chat nombor kedai yang betul.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c4" /><div><strong>Tiada rahsia dalam GitHub</strong><span>Tiada kata laluan, API key, token atau ID Google Sheet terdedah.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c5" /><div><strong>Fail dalaman tidak di-deploy</strong><span>Hanya fail awam diterbitkan ke GitHub Pages (<code>_site/</code>).</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c6" /><div><strong>CSP &amp; tapisan XSS aktif</strong><span>Pautan &amp; warna dinamik ditapis, tiada <code>javascript:</code> URL.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c7" /><div><strong>Lulus ujian telefon 375px</strong><span>Sifar scroll melintang, teks jelas, menu &amp; modal lancar.</span></div></label>
+            <label class="check-item"><input type="checkbox" data-key="c8" /><div><strong>GitHub Pages Live (HTTPS)</strong><span>Buka link live dari telefon sebenar &amp; semak semua gambar.</span></div></label>
+          </div>
+          <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="pill-btn" style="background:var(--white); color:var(--green-deep); border-color:var(--white);" id="btnRestart">Ulang Dari Slaid 1</button>
+            <button type="button" class="pill-btn" style="background:transparent; color:var(--white); border-color:rgba(255,255,255,0.4);" id="btnResetChecks">Kosongkan Tandaan</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="deck-footer">
+      <div class="slide-counter" id="slideCounter">1 / 10</div>
+      <div class="dots" id="dots" aria-label="Penunjuk slaid"></div>
+      <div class="nav-group">
+        <button type="button" class="pill-btn" id="btnPrev" aria-label="Slaid sebelumnya">← Kembali</button>
+        <button type="button" class="pill-btn primary" id="btnNext" aria-label="Slaid seterusnya">Seterusnya →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="overview-box">
+      <div class="overview-head">
+        <h3 id="ovTitle" style="color:var(--green-deep); font-size:1.15rem;">Senarai Semua Slaid</h3>
+        <button type="button" class="pill-btn" id="btnCloseOv">Tutup</button>
+      </div>
+      <div class="overview-list" id="overviewList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const counter = document.getElementById('slideCounter');
+      const progressBar = document.getElementById('progressBar');
+      const dotsWrap = document.getElementById('dots');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewList = document.getElementById('overviewList');
+      let current = 0;
+
+      // Build dots & overview list
+      slides.forEach((s, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot';
+        dot.setAttribute('aria-label', `Slaid ${i + 1}: ${s.dataset.title || ''}`);
+        dot.addEventListener('click', () => go(i));
+        dotsWrap.appendChild(dot);
+
+        const ov = document.createElement('button');
+        ov.type = 'button';
+        ov.className = 'ov-item';
+        ov.innerHTML = `<small>Slaid ${i + 1}</small><strong>${s.dataset.title || 'Slaid ' + (i + 1)}</strong>`;
+        ov.addEventListener('click', () => {
+          go(i);
+          overviewModal.classList.remove('open');
+        });
+        overviewList.appendChild(ov);
+      });
+
+      function go(idx) {
+        current = Math.max(0, Math.min(total - 1, idx));
+        slides.forEach((s, i) => {
+          s.classList.toggle('active', i === current);
+          s.classList.toggle('prev', i < current);
+          if (i === current) s.scrollTop = 0;
+        });
+        Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === current));
+        Array.from(overviewList.children).forEach((o, i) => o.classList.toggle('active', i === current));
+        counter.textContent = `${current + 1} / ${total}`;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnPrev.style.opacity = current === 0 ? '0.45' : '1';
+        btnNext.textContent = current === total - 1 ? 'Tamat' : 'Seterusnya →';
+        try {
+          history.replaceState(null, '', `#slaid-${current + 1}`);
+        } catch {}
+      }
+
+      btnPrev.addEventListener('click', () => go(current - 1));
+      btnNext.addEventListener('click', () => go(current === total - 1 ? 0 : current + 1));
+      document.getElementById('btnStart').addEventListener('click', () => go(1));
+      document.getElementById('btnRestart').addEventListener('click', () => go(0));
+      document.getElementById('btnOverview').addEventListener('click', () => overviewModal.classList.add('open'));
+      document.getElementById('btnOpenIndex').addEventListener('click', () => overviewModal.classList.add('open'));
+      document.getElementById('btnCloseOv').addEventListener('click', () => overviewModal.classList.remove('open'));
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) overviewModal.classList.remove('open');
+      });
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (overviewModal.classList.contains('open')) {
+          if (e.key === 'Escape') overviewModal.classList.remove('open');
+          return;
+        }
+        if (['INPUT', 'TEXTAREA'].includes((e.target.tagName || '').toUpperCase())) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') go(current + 1);
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(current - 1);
+        else if (e.key === 'Home') go(0);
+        else if (e.key === 'End') go(total - 1);
+      });
+
+      // Touch swipe navigation on mobile (only horizontal intent)
+      let touchX = 0;
+      let touchY = 0;
+      const stage = document.getElementById('stage');
+      stage.addEventListener('touchstart', (e) => {
+        touchX = e.changedTouches[0].screenX;
+        touchY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - touchX;
+        const dy = e.changedTouches[0].screenY - touchY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0) go(current + 1);
+          else go(current - 1);
+        }
+      }, { passive: true });
+
+      // Copy prompt buttons
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          const text = target.textContent;
+          const done = () => {
+            const orig = btn.textContent;
+            btn.textContent = 'Disalin!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = orig;
+              btn.classList.remove('copied');
+            }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+          } else {
+            fallbackCopy(text, done);
+          }
+        });
+      });
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+        cb();
+      }
+
+      // Interactive Checklist (localStorage persistence)
+      const CHECK_KEY = 'kopiku8_docs_checklist_v1';
+      let checked = {};
+      try { checked = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch {}
+
+      function syncChecklist() {
+        const items = Array.from(document.querySelectorAll('#checklist input[type="checkbox"]'));
+        let count = 0;
+        items.forEach((inp) => {
+          const isDone = Boolean(checked[inp.dataset.key]);
+          inp.checked = isDone;
+          inp.closest('.check-item').classList.toggle('done', isDone);
+          if (isDone) count += 1;
+        });
+        document.getElementById('checkCount').textContent = `${count}/${items.length} siap`;
+      }
+
+      document.getElementById('checklist').addEventListener('change', (e) => {
+        const inp = e.target;
+        if (!inp.dataset || !inp.dataset.key) return;
+        checked[inp.dataset.key] = inp.checked;
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(checked)); } catch {}
+        syncChecklist();
+      });
+
+      document.getElementById('btnResetChecks').addEventListener('click', () => {
+        checked = {};
+        try { localStorage.removeItem(CHECK_KEY); } catch {}
+        syncChecklist();
+      });
+
+      // Restore hash slide if present
+      const m = window.location.hash.match(/^#slaid-(\d+)$/);
+      go(m ? parseInt(m[1], 10) - 1 : 0);
+      syncChecklist();
+    })();
+  </script>
+</body>
+</html>
