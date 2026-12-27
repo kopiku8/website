@@ -1,9 +1,7 @@
 /* ==========================================================================
-   KopiKu8 Default Seed Data (Matches Google Sheet CMS tabs 1:1)
-   Spreadsheet ID: 1zWThlBxvyeILhOcuOKR4IdZ1genQbv5AKjPziacgRrg
+   KopiKu8 Public Storefront Seed Data
+   NOTE: No database IDs, credentials, or personal mobile/email PII stored here.
    ========================================================================== */
-
-window.KOPIKU8_DEFAULT_SHEET_ID = '1zWThlBxvyeILhOcuOKR4IdZ1genQbv5AKjPziacgRrg';
 
 window.KOPIKU8_DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
 
@@ -15,13 +13,11 @@ window.KOPIKU8_DEFAULT_DATA = {
     { kunci: 'heroDeskripsi', nilai: 'Dipanggang segar setiap minggu di Johor menggunakan resipi keluarga 8-titik — dihidangkan dengan standard kafe moden di seluruh Malaysia.', keterangan: 'Teks sokongan hero' },
     { kunci: 'videoTajuk', nilai: 'Di Sebalik Panggang KopiKu8', keterangan: 'Tajuk seksyen video promosi' },
     { kunci: 'videoDeskripsi', nilai: 'Saksikan proses pemilihan bijian, pemanggangan arang perlahan dan teknik tuangan susu yang melahirkan rasa ikonik KopiKu8.', keterangan: 'Penerangan seksyen video' },
-    { kunci: 'videoUrl', nilai: '', keterangan: 'URL video MP4 terus atau YouTube embed' },
+    { kunci: 'videoUrl', nilai: '', keterangan: 'URL video MP4 atau YouTube (HTTPS)' },
     { kunci: 'videoPoster', nilai: 'assets/images/promo-poster.jpg', keterangan: 'Gambar muka depan video' },
     { kunci: 'emailHubungan', nilai: 'hello@kopiku8.my', keterangan: 'Emel rasmi syarikat' },
     { kunci: 'telefonHQ', nilai: '+603-2181 8800', keterangan: 'Nombor telefon ibu pejabat' },
-    { kunci: 'alamatHQ', nilai: 'Menara KopiKu8, Jalan Ampang, 50450 Kuala Lumpur', keterangan: 'Alamat ibu pejabat' },
-    { kunci: 'demoAdminEmail', nilai: 'admin@kopiku8.my', keterangan: 'Emel demo admin' },
-    { kunci: 'sheetId', nilai: '1zWThlBxvyeILhOcuOKR4IdZ1genQbv5AKjPziacgRrg', keterangan: 'ID Google Sheet CMS rasmi' }
+    { kunci: 'alamatHQ', nilai: 'Menara KopiKu8, Jalan Ampang, 50450 Kuala Lumpur', keterangan: 'Alamat ibu pejabat' }
   ],
   Menu: [
     { id: 'm1', nama: 'Kopi Hainan Klasik 8', kategori: 'Kopi Panas', harga: 9.90, hargaPromo: 0, saiz: 'Regular 12oz', kalori: '140 kcal', penerangan: 'Panggang arang gaya Hainan dengan aroma kacang gelap dan buih crema lembut.', gambar: 'assets/images/menu-hot-kopi.jpg', badge: 'Paling Laris', tersedia: 'Ya', pilihan: 'Panas' },
@@ -80,25 +76,25 @@ window.KOPIKU8_DEFAULT_DATA = {
     { outletId: 'kuching', hari: 'Ahad', buka: '08:00', tutup: '21:00', status: 'Buka', nota: 'Waktu operasi biasa' }
   ],
   Staf: [
-    { id: 's1', outletId: 'klcc', nama: 'Hafizah binti Roslan', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:00 - 15:30)', telefon: '012-301 8801', emel: 'hafizah@kopiku8.my', status: 'Aktif' },
-    { id: 's2', outletId: 'klcc', nama: 'Muhammad Syafiq', jawatan: 'Ketua Barista', shift: 'Pagi (07:00 - 15:30)', telefon: '012-301 8812', emel: 'syafiq@kopiku8.my', status: 'Aktif' },
-    { id: 's3', outletId: 'klcc', nama: 'Chloe Chong Jia Yi', jawatan: 'Penyelia Shift', shift: 'Petang (14:30 - 23:00)', telefon: '012-301 8819', emel: 'chloe.c@kopiku8.my', status: 'Aktif' },
-    { id: 's4', outletId: 'klcc', nama: 'Pravin Kumar', jawatan: 'Barista Kanan', shift: 'Petang (14:30 - 23:00)', telefon: '012-301 8824', emel: 'pravin@kopiku8.my', status: 'Aktif' },
-    { id: 's5', outletId: 'bangsar', nama: 'Daniel Tan Wei Jie', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:30 - 16:00)', telefon: '016-402 8802', emel: 'daniel.t@kopiku8.my', status: 'Aktif' },
-    { id: 's6', outletId: 'bangsar', nama: 'Nurul Aina binti Karim', jawatan: 'Barista & Latihan', shift: 'Petang (14:00 - 22:30)', telefon: '016-402 8815', emel: 'aina@kopiku8.my', status: 'Aktif' },
-    { id: 's7', outletId: 'penang', nama: 'Lim Mei Ling', jawatan: 'Pengurus Outlet', shift: 'Pagi (08:00 - 16:30)', telefon: '017-503 8803', emel: 'meiling@kopiku8.my', status: 'Aktif' },
-    { id: 's8', outletId: 'penang', nama: 'Farid bin Hassan', jawatan: 'Tukang Roti & Pastri', shift: 'Pagi (06:30 - 15:00)', telefon: '017-503 8820', emel: 'farid@kopiku8.my', status: 'Aktif' },
-    { id: 's9', outletId: 'jb', nama: 'Arif bin Zulkifli', jawatan: 'Pengurus Outlet', shift: 'Pagi (09:00 - 17:30)', telefon: '019-604 8804', emel: 'arif.z@kopiku8.my', status: 'Aktif' },
-    { id: 's10', outletId: 'jb', nama: 'Siti Khadijah', jawatan: 'Barista', shift: 'Petang (13:30 - 22:00)', telefon: '019-604 8828', emel: 'khadijah@kopiku8.my', status: 'Aktif' },
-    { id: 's11', outletId: 'kuching', nama: 'Dayang Nurul Iman', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:30 - 16:00)', telefon: '013-705 8805', emel: 'dayang@kopiku8.my', status: 'Aktif' },
-    { id: 's12', outletId: 'kuching', nama: 'Joshua Anak Banting', jawatan: 'Barista Kanan', shift: 'Petang (13:00 - 21:30)', telefon: '013-705 8831', emel: 'joshua@kopiku8.my', status: 'Aktif' }
+    { id: 's1', outletId: 'klcc', nama: 'Hafizah binti Roslan', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:00 - 15:30)', telefon: 'Samb. 801', status: 'Aktif' },
+    { id: 's2', outletId: 'klcc', nama: 'Muhammad Syafiq', jawatan: 'Ketua Barista', shift: 'Pagi (07:00 - 15:30)', telefon: 'Samb. 802', status: 'Aktif' },
+    { id: 's3', outletId: 'klcc', nama: 'Chloe Chong Jia Yi', jawatan: 'Penyelia Shift', shift: 'Petang (14:30 - 23:00)', telefon: 'Samb. 803', status: 'Aktif' },
+    { id: 's4', outletId: 'klcc', nama: 'Pravin Kumar', jawatan: 'Barista Kanan', shift: 'Petang (14:30 - 23:00)', telefon: 'Samb. 804', status: 'Aktif' },
+    { id: 's5', outletId: 'bangsar', nama: 'Daniel Tan Wei Jie', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:30 - 16:00)', telefon: 'Samb. 811', status: 'Aktif' },
+    { id: 's6', outletId: 'bangsar', nama: 'Nurul Aina binti Karim', jawatan: 'Barista & Latihan', shift: 'Petang (14:00 - 22:30)', telefon: 'Samb. 812', status: 'Aktif' },
+    { id: 's7', outletId: 'penang', nama: 'Lim Mei Ling', jawatan: 'Pengurus Outlet', shift: 'Pagi (08:00 - 16:30)', telefon: 'Samb. 821', status: 'Aktif' },
+    { id: 's8', outletId: 'penang', nama: 'Farid bin Hassan', jawatan: 'Tukang Roti & Pastri', shift: 'Pagi (06:30 - 15:00)', telefon: 'Samb. 822', status: 'Aktif' },
+    { id: 's9', outletId: 'jb', nama: 'Arif bin Zulkifli', jawatan: 'Pengurus Outlet', shift: 'Pagi (09:00 - 17:30)', telefon: 'Samb. 831', status: 'Aktif' },
+    { id: 's10', outletId: 'jb', nama: 'Siti Khadijah', jawatan: 'Barista', shift: 'Petang (13:30 - 22:00)', telefon: 'Samb. 832', status: 'Aktif' },
+    { id: 's11', outletId: 'kuching', nama: 'Dayang Nurul Iman', jawatan: 'Pengurus Outlet', shift: 'Pagi (07:30 - 16:00)', telefon: 'Samb. 841', status: 'Aktif' },
+    { id: 's12', outletId: 'kuching', nama: 'Joshua Anak Banting', jawatan: 'Barista Kanan', shift: 'Petang (13:00 - 21:30)', telefon: 'Samb. 842', status: 'Aktif' }
   ],
   CLevel: [
-    { id: 'c1', nama: 'Datuk Seri Azman Hakim', jawatan: 'Ketua Pegawai Eksekutif (CEO)', jabatan: 'Pejabat Pengarah Urusan', tempoh: 'Sejak 2019', bio: 'Memacu peluasan KopiKu8 daripada satu kedai kopi Hainan keluarga kepada lebih 68 rangkaian di Malaysia dan Singapura.', emel: 'ceo@kopiku8.my', warnaAvatar: '#1e3932' },
-    { id: 'c2', nama: 'Evelyn Goh Pei Shan', jawatan: 'Ketua Pegawai Kewangan (CFO)', jabatan: 'Kewangan & Hubungan Pelabur', tempoh: 'Sejak 2021', bio: 'Berpengalaman 18 tahun dalam pasaran modal ASEAN serta menerajui pelan penyenaraian dan pengurusan risiko kewangan.', emel: 'cfo@kopiku8.my', warnaAvatar: '#2c4c3e' },
-    { id: 'c3', nama: 'Ir. Kamarul Arifin', jawatan: 'Ketua Pegawai Operasi (COO)', jabatan: 'Operasi & Rantaian Bekalan', tempoh: 'Sejak 2020', bio: 'Menyelia kilang pemanggangan bijian, jaminan kualiti halal serta standard latihan barista seluruh negara.', emel: 'coo@kopiku8.my', warnaAvatar: '#473729' },
-    { id: 'c4', nama: 'Aisyah Sofea Rahman', jawatan: 'Ketua Pegawai Pemasaran (CMO)', jabatan: 'Jenama & Digital', tempoh: 'Sejak 2022', bio: 'Arkitek strategi penjenamaan semula KopiKu8, program keahlian digital dan kempen produk bermusim.', emel: 'cmo@kopiku8.my', warnaAvatar: '#0b4f3a' },
-    { id: 'c5', nama: 'Rajesh Menon', jawatan: 'Ketua Pegawai Teknologi (CTO)', jabatan: 'Teknologi & Sistem CMS', tempoh: 'Sejak 2023', bio: 'Membina ekosistem pesanan mudah alih, integrasi Google Sheet CMS dan analitik inventori masa nyata.', emel: 'cto@kopiku8.my', warnaAvatar: '#263842' }
+    { id: 'c1', nama: 'Datuk Seri Azman Hakim', jawatan: 'Ketua Pegawai Eksekutif (CEO)', jabatan: 'Pejabat Pengarah Urusan', tempoh: 'Sejak 2019', bio: 'Memacu peluasan KopiKu8 daripada satu kedai kopi Hainan keluarga kepada lebih 68 rangkaian di Malaysia dan Singapura.', warnaAvatar: '#1e3932' },
+    { id: 'c2', nama: 'Evelyn Goh Pei Shan', jawatan: 'Ketua Pegawai Kewangan (CFO)', jabatan: 'Kewangan & Hubungan Pelabur', tempoh: 'Sejak 2021', bio: 'Berpengalaman 18 tahun dalam pasaran modal ASEAN serta menerajui pelan penyenaraian dan pengurusan risiko kewangan.', warnaAvatar: '#2c4c3e' },
+    { id: 'c3', nama: 'Ir. Kamarul Arifin', jawatan: 'Ketua Pegawai Operasi (COO)', jabatan: 'Operasi & Rantaian Bekalan', tempoh: 'Sejak 2020', bio: 'Menyelia kilang pemanggangan bijian, jaminan kualiti halal serta standard latihan barista seluruh negara.', warnaAvatar: '#473729' },
+    { id: 'c4', nama: 'Aisyah Sofea Rahman', jawatan: 'Ketua Pegawai Pemasaran (CMO)', jabatan: 'Jenama & Digital', tempoh: 'Sejak 2022', bio: 'Arkitek strategi penjenamaan semula KopiKu8, program keahlian digital dan kempen produk bermusim.', warnaAvatar: '#0b4f3a' },
+    { id: 'c5', nama: 'Rajesh Menon', jawatan: 'Ketua Pegawai Teknologi (CTO)', jabatan: 'Teknologi & Digital', tempoh: 'Sejak 2023', bio: 'Membina ekosistem pesanan mudah alih, automasi operasi cawangan dan analitik inventori masa nyata.', warnaAvatar: '#263842' }
   ],
   BOD: [
     { id: 'b1', nama: 'Tan Sri Dr. Wong Chee Keong', jawatan: 'Pengerusi Bukan Eksekutif', kategori: 'Bukan Bebas', jawatankuasa: 'Jawatankuasa Pencalonan', tahunLantik: '2019', bio: 'Veteran sektor runcit dan hospitaliti serantau dengan lebih 30 tahun pengalaman tadbir urus korporat.', warnaAvatar: '#1e3932' },
@@ -114,7 +110,7 @@ window.KOPIKU8_DEFAULT_DATA = {
     { id: 'p4', tajuk: 'Pek Bijian KopiKu8 Jimat', subTajuk: 'Panggang segar mingguan dari Johor', kod: 'ROAST6', diskaunTeks: 'RM 6 OFF', jenisTemplate: 'Hijau Zamrud', temaBg: '#006241', temaTeks: '#ffffff', tamatPada: '2027-04-30', penerangan: 'Bawa pulang rasa kafe terus ke rumah. Sah untuk pek 250g dan 500g dalam talian atau di kaunter.', gambar: 'assets/images/menu-beans.jpg', aktif: 'Ya' }
   ],
   Saham: [
-    { kod: 'KPK8', nama: 'KopiKu8 Holdings Berhad', bursa: 'BURSA MY (Demo CMS)', hargaSemasa: 2.48, hargaTutupSebelum: 2.41, hargaBuka: 2.42, hargaBeli: 2.47, hargaJual: 2.49, tertinggiHari: 2.52, terendahHari: 2.40, volum: 1842500, modalPasaran: 'RM 620.0 Juta', peRatio: 18.4, dividenYield: '2.8%', mataWang: 'MYR', kemaskini: '2026-12-27 12:00 MYT' }
+    { kod: 'KPK8', nama: 'KopiKu8 Holdings Berhad', bursa: 'BURSA MY (Indikatif)', hargaSemasa: 2.48, hargaTutupSebelum: 2.41, hargaBuka: 2.42, hargaBeli: 2.47, hargaJual: 2.49, tertinggiHari: 2.52, terendahHari: 2.40, volum: 1842500, modalPasaran: 'RM 620.0 Juta', peRatio: 18.4, dividenYield: '2.8%', mataWang: 'MYR', kemaskini: '2026-12-27 12:00 MYT' }
   ],
   SahamSejarah: [
     { tempoh: '1H', label: '09:00', harga: 2.42, volum: 210000 },
@@ -139,7 +135,7 @@ window.KOPIKU8_DEFAULT_DATA = {
   ],
   Francais: [
     { id: 'f1', nama: 'KopiKu8 Express Cart', kategori: 'Gerai Kompak', hargaMula: 48000, keluasan: '60 - 100 kps', yuranFrancais: 'RM 15,000', royalti: '4%', anggaranROI: '10 - 14 Bulan', penerangan: 'Sesuai untuk lobi pejabat, kampus universiti, acara korporat dan lokasi trafik tinggi dengan kos operasi rendah.', ciriUtama: 'Mesin espresso komersial|Kaunter kayu oak & panel hijau|Latihan barista 2 minggu|Bekalan bijian terus dari kilang', gambar: 'assets/images/menu-hot-kopi.jpg', popular: 'Tidak' },
-    { id: 'f2', nama: 'KopiKu8 Kiosk Mall', kategori: 'Kiosk', hargaMula: 128000, keluasan: '150 - 250 kps', yuranFrancais: 'RM 30,000', royalti: '5%', anggaranROI: '14 - 20 Bulan', penerangan: 'Konsep pulau moden yang terbukti di pusat beli-belah dan stesen transit dengan menu minuman & pastri terpilih.', ciriUtama: 'Reka bentuk kiosk turnkey|Sistem POS & Google Sheet CMS|Peralatan lengkap & peti pastri|Sokongan pelancaran pemasaran', gambar: 'assets/images/franchise-kiosk.jpg', popular: 'Ya' },
+    { id: 'f2', nama: 'KopiKu8 Kiosk Mall', kategori: 'Kiosk', hargaMula: 128000, keluasan: '150 - 250 kps', yuranFrancais: 'RM 30,000', royalti: '5%', anggaranROI: '14 - 20 Bulan', penerangan: 'Konsep pulau moden yang terbukti di pusat beli-belah dan stesen transit dengan menu minuman & pastri terpilih.', ciriUtama: 'Reka bentuk kiosk turnkey|Sistem POS bersepadu|Peralatan lengkap & peti pastri|Sokongan pelancaran pemasaran', gambar: 'assets/images/franchise-kiosk.jpg', popular: 'Ya' },
     { id: 'f3', nama: 'KopiKu8 Café Standard', kategori: 'Francais Kedai', hargaMula: 280000, keluasan: '800 - 1,400 kps', yuranFrancais: 'RM 55,000', royalti: '5%', anggaranROI: '18 - 26 Bulan', penerangan: 'Cawangan penuh lengkap ruang duduk selesa, bakeri roti Hainan panas dan pilihan minuman bermusim.', ciriUtama: 'Ruang 35 - 55 tempat duduk|Dapur bakar & penyimpanan sejuk|Audit lokasi & pelan arkitek|Bimbingan operasi bulanan', gambar: 'assets/images/franchise-flagship.jpg', popular: 'Tidak' },
     { id: 'f4', nama: 'KopiKu8 Flagship Roastery', kategori: 'Rakan Strategik', hargaMula: 580000, keluasan: '2,000 - 3,500 kps', yuranFrancais: 'RM 90,000', royalti: '6%', anggaranROI: '24 - 36 Bulan', penerangan: 'Pengalaman kopi premium berkonsepkan bilik panggang, bar eksperimen dan bilik mesyuarat komuniti.', ciriUtama: 'Stesen pour-over & roaster mini|Kawasan eksklusif dilindungi|Pasukan pengurusan pelancaran|Akses edisi bijian terhad', gambar: 'assets/images/franchise-flagship.jpg', popular: 'Tidak' }
   ]

@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; object-src 'none'; form-action 'self';" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>KopiKu8 — Tradisi Hainan, Dihidangkan Moden</title>
-  <meta name="description" content="KopiKu8 — Rangkaian kopi Hainan moden Malaysia dengan menu signature, waktu operasi setiap outlet, kepimpinan korporat, hubungan pelabur, pakej francais serta CMS Google Sheet." />
+  <meta name="description" content="KopiKu8 — Rangkaian kopi Hainan moden Malaysia dengan menu signature, waktu operasi cawangan, kepimpinan korporat, hubungan pelabur dan pakej francais." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23006241'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23f2f0eb' stroke-width='1.5'/%3E%3Cpath d='M10.5 15.5h9a4.2 4.2 0 0 1-4.2 4.2h-.6a4.2 4.2 0 0 1-4.2-4.2Z' fill='%23f2f0eb'/%3E%3Cpath d='M19.3 15.7h1.4a2.2 2.2 0 0 1 0 4.4h-1.8' fill='none' stroke='%23f2f0eb' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,7 +20,6 @@
     <div class="container header-inner">
       <a href="#top" class="brand-mark" aria-label="Laman Utama KopiKu8">
         <span class="brand-emblem" aria-hidden="true">
-          <!-- Minimalist KopiKu8 bespoke seal mark -->
           <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="11" stroke="#f2f0eb" stroke-width="1.6" />
             <path d="M9.5 13.5h8.2a3.8 3.8 0 0 1-3.8 3.8h-.6a3.8 3.8 0 0 1-3.8-3.8Z" fill="#f2f0eb"/>
@@ -46,7 +47,6 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           <span>Cari Cawangan</span>
         </a>
-        <button type="button" class="btn btn-outline btn-sm" id="btnOpenAdmin">Log Masuk Admin</button>
         <a href="#francais" class="btn btn-dark btn-sm">Buka Francais</a>
         <button type="button" class="mobile-toggle" id="btnMobileMenu" aria-label="Buka menu navigasi">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -62,16 +62,15 @@
         <a href="#promo">Template Promo &amp; Diskaun</a>
         <a href="#saham">Harga Saham &amp; Pelabur</a>
         <a href="#francais">Pakej Francais &amp; Kiosk</a>
-        <a href="#outlet">Waktu Kerja &amp; Staf Outlet</a>
+        <a href="#outlet">Waktu Kerja &amp; Cawangan</a>
         <a href="#korporat">C-Level &amp; Lembaga Pengarah</a>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="btnOpenAdminMobile">Log Masuk Admin</button>
-        <a href="#francais" class="btn btn-outline btn-sm">Lihat Pakej Francais</a>
+        <a href="#francais" class="btn btn-primary btn-sm">Lihat Pakej Francais</a>
       </div>
     </div>
 
-    <!-- Slim Live Stock & CMS Status Strip -->
+    <!-- Slim Indicative Stock Strip (Public Market Summary Only) -->
     <div class="ticker-strip">
       <div class="container ticker-inner">
         <div class="ticker-left" id="tickerBar">
@@ -81,8 +80,7 @@
           <span style="opacity:0.75;">Beli: RM 2.47 · Jual: RM 2.49</span>
         </div>
         <div class="ticker-right">
-          <span id="cmsBadgeText">CMS: Data Tempatan (Sedia untuk Google Sheet)</span>
-          <button type="button" class="ticker-sync-btn" id="btnQuickSync">Segerak Sheet</button>
+          <span>Hubungan Pelabur · Sebut Harga Indikatif</span>
         </div>
       </div>
     </div>
@@ -103,15 +101,15 @@
           <div class="hero-meta">
             <div class="hero-stat">
               <strong id="statOutlets">5+</strong>
-              <span>Cawangan Contoh Aktif</span>
+              <span>Cawangan Pilihan</span>
             </div>
             <div class="hero-stat">
               <strong id="statMenu">10</strong>
-              <span>Menu &amp; Pastri Pilihan</span>
+              <span>Menu &amp; Pastri Signature</span>
             </div>
             <div class="hero-stat">
               <strong>100%</strong>
-              <span>Urusan via Google Sheet</span>
+              <span>Bijian Panggang Segar</span>
             </div>
           </div>
         </div>
@@ -141,15 +139,15 @@
             <ul class="video-highlights">
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Pautan video MP4 atau YouTube boleh ditukar bila-bila masa melalui Admin CMS &amp; Google Sheet.</span>
+                <span>Bijian pilihan Arabica &amp; Liberica tempatan dipanggang secara berperingkat.</span>
               </li>
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Dilengkapi mod persembahan beranimasi apabila URL video belum dimasukkan.</span>
+                <span>Keseimbangan aroma kopi Hainan tradisional dan crema kafe moden.</span>
               </li>
               <li>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Sedia untuk kempen media sosial, skrin cawangan dan pelancaran menu bermusim.</span>
+                <span>Dihidangkan segar setiap hari di cawangan seluruh Malaysia.</span>
               </li>
             </ul>
             <a href="#promo" class="btn btn-outline-green">Lihat Template Promo</a>
@@ -165,16 +163,15 @@
           <div>
             <div class="section-eyebrow">Katalog Minuman &amp; Makanan</div>
             <h2 class="section-title">Menu Signature KopiKu8</h2>
-            <p class="section-desc">Setiap item, harga biasa, harga diskaun, kalori dan status stok disegerakkan terus daripada tab <code>Menu</code> di Google Sheet.</p>
+            <p class="section-desc">Pilih daripada kopi Hainan panas, minuman ais signature, matcha istiadat, roti kaya bakar dan pek bijian panggang segar kami.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="menu">Urus Menu di Admin</button>
         </div>
 
         <div class="menu-toolbar">
           <div class="filter-tabs" id="menuCategoryTabs" role="tablist" aria-label="Kategori Menu"></div>
           <div class="search-input-wrap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="menuSearchInput" class="search-input" placeholder="Cari kopi, matcha, roti..." aria-label="Cari item menu" />
+            <input type="search" id="menuSearchInput" class="search-input" maxlength="80" placeholder="Cari kopi, matcha, roti..." aria-label="Cari item menu" />
           </div>
         </div>
 
@@ -188,10 +185,9 @@
         <div class="section-head">
           <div>
             <div class="section-eyebrow">Kempen, Diskaun &amp; Poster</div>
-            <h2 class="section-title">Template Promo Sedia Guna</h2>
-            <p class="section-desc">Salin kod baucar untuk pelanggan atau jana poster kempen PNG resolusi tinggi terus daripada template yang diurus di tab <code>Promo</code>.</p>
+            <h2 class="section-title">Promosi &amp; Template Kempen</h2>
+            <p class="section-desc">Salin kod baucar untuk tebus diskaun istimewa atau muat turun poster promosi rasmi KopiKu8 dalam format PNG.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="promo">Tambah / Edit Promo</button>
         </div>
 
         <div class="promo-grid" id="promoGrid"></div>
@@ -203,18 +199,17 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-eyebrow">Hubungan Pelabur (Demo CMS)</div>
+            <div class="section-eyebrow">Hubungan Pelabur</div>
             <h2 class="section-title">Harga Saham &amp; Anggaran Jual Beli</h2>
-            <p class="section-desc">Carta pergerakan harga, spread <strong>Harga Beli (Bid)</strong> dan <strong>Harga Jual (Ask)</strong> dikemas kini terus melalui tab <code>Saham</code> dan <code>SahamSejarah</code> di Google Sheet.</p>
+            <p class="section-desc">Ringkasan prestasi harga indikatif, spread <strong>Harga Beli (Ask)</strong> dan <strong>Harga Jual (Bid)</strong> serta kalkulator lot bagi pelabur.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="saham">Kemas Kini Harga Saham</button>
         </div>
 
         <div class="investor-layout">
           <div class="stock-card">
             <div class="stock-top">
               <div>
-                <div class="stock-id" id="stockSymbol">KPK8 · BURSA MY (DEMO CMS)</div>
+                <div class="stock-id" id="stockSymbol">KPK8 · BURSA MY (INDIKATIF)</div>
                 <div class="stock-company" id="stockCompany">KopiKu8 Holdings Berhad</div>
                 <div class="stock-price-row">
                   <span class="stock-price-big" id="stockPriceBig">RM 2.48</span>
@@ -235,7 +230,7 @@
 
             <div class="stock-metrics" id="stockMetricsGrid"></div>
             <p style="font-size:0.75rem; color:var(--ink-muted); margin-top:14px;">
-              * Kemaskini terakhir: <span id="stockUpdatedAt">-</span>. Data saham ini adalah sebut harga indikatif untuk demonstrasi sambungan Google Sheet CMS dan bukan nasihat pelaburan rasmi.
+              * Kemaskini terakhir: <span id="stockUpdatedAt">-</span>. Data saham ini adalah sebut harga indikatif untuk paparan maklumat sahaja dan bukan nasihat pelaburan rasmi.
             </p>
           </div>
 
@@ -262,7 +257,7 @@
 
             <div class="trade-summary" id="tradeSummary"></div>
 
-            <button type="button" class="btn btn-white" style="width:100%;" id="btnSimulateOrder">Rekod Simulasi Pesanan</button>
+            <button type="button" class="btn btn-white" style="width:100%;" id="btnSimulateOrder">Kira Anggaran Transaksi</button>
             <p class="trade-disclaimer">Simulasi sahaja — tiada transaksi wang sebenar dilakukan. Untuk urusan saham sebenar, rujuk broker berlesen Bursa Malaysia.</p>
           </aside>
         </div>
@@ -276,9 +271,8 @@
           <div>
             <div class="section-eyebrow">Peluang Perniagaan</div>
             <h2 class="section-title">Pakej Francais, Kiosk &amp; Gerai</h2>
-            <p class="section-desc">Pilih format perniagaan KopiKu8 mengikut lokasi dan bajet modal anda. Semua harga pakej boleh dikemas kini dari tab <code>Francais</code>.</p>
+            <p class="section-desc">Pilih format perniagaan KopiKu8 mengikut lokasi dan bajet modal anda — lengkap dengan latihan barista, reka bentuk dan rantaian bekalan.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="francais">Edit Harga Francais</button>
         </div>
 
         <div class="franchise-grid" id="franchiseGrid"></div>
@@ -292,9 +286,8 @@
           <div>
             <div class="section-eyebrow">Rangkaian Cawangan Malaysia</div>
             <h2 class="section-title">Waktu Kerja Harian &amp; Pasukan Outlet</h2>
-            <p class="section-desc">Semak status buka/tutup mengikut waktu semasa Malaysia, jadual operasi Isnin hingga Ahad serta senarai pengurus dan staf bagi setiap cawangan.</p>
+            <p class="section-desc">Semak status buka/tutup mengikut waktu semasa Malaysia, jadual operasi Isnin hingga Ahad serta pasukan pengurusan bagi setiap cawangan.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="waktu">Urus Waktu &amp; Staf</button>
         </div>
 
         <div class="outlet-selector" id="outletSelector" role="tablist" aria-label="Pilih cawangan KopiKu8"></div>
@@ -315,7 +308,6 @@
             <h2 class="section-title">Kepimpinan Korporat KopiKu8</h2>
             <p class="section-desc">Barisan eksekutif C-Level dan Lembaga Pengarah yang memacu pertumbuhan, kualiti operasi dan piawaian tadbir urus KopiKu8.</p>
           </div>
-          <button type="button" class="btn btn-outline-green btn-sm" data-admin-tab="clevel">Urus C-Level &amp; BOD</button>
         </div>
 
         <div class="gov-block">
@@ -332,22 +324,6 @@
             <span>Pengawasan strategik, audit &amp; kelestarian</span>
           </div>
           <div class="leader-grid" id="bodGrid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================== GOOGLE SHEET CMS BANNER ======================== -->
-    <section class="section section-light" style="padding-top:48px; padding-bottom:64px;">
-      <div class="container">
-        <div class="cms-banner">
-          <div>
-            <h3>Dikuasakan oleh Google Sheets CMS</h3>
-            <p>Urus menu, jadual waktu kerja harian setiap outlet, pekerja, C-Level, Board of Directors, video promosi, harga saham dan pakej francais terus dari Google Sheet rasmi KopiKu8 — tanpa perlu menyentuh kod HTML.</p>
-          </div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-white" id="btnBannerOpenSheet">Buka Tetapan Sheet</button>
-            <a href="https://docs.google.com/spreadsheets/d/1zWThlBxvyeILhOcuOKR4IdZ1genQbv5AKjPziacgRrg/edit" target="_blank" rel="noopener" class="btn btn-outline-light">Lihat Google Sheet</a>
-          </div>
         </div>
       </div>
     </section>
@@ -406,19 +382,19 @@
         </div>
 
         <div class="footer-col">
-          <h4>Pengurusan CMS</h4>
+          <h4>Bantuan &amp; Polisi</h4>
           <ul>
-            <li><a href="#" id="footerAdminLink">Log Masuk Admin</a></li>
-            <li><a href="#" id="footerSheetLink">Panduan Google Sheet</a></li>
-            <li><a href="apps-script/Code.gs" target="_blank">Muat Turun Code.gs</a></li>
-            <li><a href="#saham">Penafian Harga Saham</a></li>
+            <li><a href="#outlet">Hubungi Cawangan</a></li>
+            <li><a href="#francais">Pertanyaan Francais</a></li>
+            <li><a href="#saham">Penafian Pelaburan</a></li>
+            <li><a href="#top">Kembali ke Atas</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <div>&copy; 2026 KopiKu8 Holdings Berhad. Hak cipta terpelihara.</div>
-        <div><span class="cms-status-dot"></span><span id="footerSyncStatus">Status CMS: Sedia disambungkan ke Google Sheet</span></div>
+        <div>Kopi Hainan Moden Malaysia</div>
       </div>
     </div>
   </footer>
@@ -460,7 +436,9 @@
         <button type="button" class="modal-close" data-close="franchiseModal" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-body">
-        <form id="franchiseForm">
+        <form id="franchiseForm" autocomplete="off">
+          <!-- Honeypot field against bots -->
+          <input type="text" id="inqWebsite" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
           <div class="form-grid">
             <div class="form-group full">
               <label for="inqPakej">Pakej Dipilih</label>
@@ -468,23 +446,23 @@
             </div>
             <div class="form-group">
               <label for="inqNama">Nama Penuh *</label>
-              <input type="text" id="inqNama" class="form-control" required placeholder="Contoh: Amirul Hakim" />
+              <input type="text" id="inqNama" class="form-control" required maxlength="100" placeholder="Contoh: Amirul Hakim" />
             </div>
             <div class="form-group">
               <label for="inqTelefon">No. Telefon *</label>
-              <input type="tel" id="inqTelefon" class="form-control" required placeholder="012-345 6789" />
+              <input type="tel" id="inqTelefon" class="form-control" required maxlength="25" placeholder="012-345 6789" />
             </div>
             <div class="form-group">
               <label for="inqEmel">Alamat Emel *</label>
-              <input type="email" id="inqEmel" class="form-control" required placeholder="nama@syarikat.my" />
+              <input type="email" id="inqEmel" class="form-control" required maxlength="120" placeholder="nama@syarikat.my" />
             </div>
             <div class="form-group">
               <label for="inqLokasi">Bandar / Lokasi Cadangan</label>
-              <input type="text" id="inqLokasi" class="form-control" placeholder="Shah Alam / Penang" />
+              <input type="text" id="inqLokasi" class="form-control" maxlength="100" placeholder="Shah Alam / Penang" />
             </div>
             <div class="form-group full">
               <label for="inqCatatan">Catatan Tambahan</label>
-              <textarea id="inqCatatan" class="form-control" placeholder="Nyatakan bajet, saiz tapak atau soalan anda..."></textarea>
+              <textarea id="inqCatatan" class="form-control" maxlength="500" placeholder="Nyatakan bajet, saiz tapak atau soalan anda..."></textarea>
             </div>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
@@ -496,46 +474,43 @@
     </div>
   </div>
 
-  <!-- 4) Admin Login Modal -->
-  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
-    <div class="modal-box" style="max-width:440px;">
+  <!-- Discreet Server-Verified Admin Token Gate (Only reachable via #admin; NO hardcoded email/password) -->
+  <div class="modal-backdrop" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessModalTitle">
+    <div class="modal-box" style="max-width:460px;">
       <div class="modal-header">
-        <h3 id="loginModalTitle">Log Masuk Admin CMS</h3>
-        <button type="button" class="modal-close" data-close="loginModal" aria-label="Tutup">✕</button>
+        <h3 id="accessModalTitle">Pengesahan Pengurusan</h3>
+        <button type="button" class="modal-close" data-close="accessModal" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-body">
-        <div class="callout-note">
-          <strong>Akses Demo Tempatan:</strong><br />
-          Emel: <code>admin@kopiku8.my</code><br />
-          Kata Laluan: <code>kopiku8admin</code><br />
-          <span style="font-size:0.76rem; opacity:0.85;">Untuk kegunaan produksi, guna pengesahan pelayan (Apps Script / backend).</span>
-        </div>
-        <form id="loginForm">
+        <p style="font-size:0.86rem; color:var(--ink-soft); margin-bottom:16px;">
+          Akses pengurusan memerlukan pengesahan pelayan (endpoint Web App &amp; token keselamatan). Tiada emel atau kata laluan disimpan di dalam kod laman web ini.
+        </p>
+        <form id="accessForm" autocomplete="off">
           <div class="form-group" style="margin-bottom:14px;">
-            <label for="loginEmail">Emel Admin</label>
-            <input type="email" id="loginEmail" class="form-control" value="admin@kopiku8.my" required />
+            <label for="accessEndpoint">Endpoint Web App (HTTPS)</label>
+            <input type="url" id="accessEndpoint" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" required />
           </div>
-          <div class="form-group" style="margin-bottom:20px;">
-            <label for="loginPassword">Kata Laluan</label>
-            <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan kata laluan" required />
+          <div class="form-group" style="margin-bottom:18px;">
+            <label for="accessToken">Token Akses Pelayan</label>
+            <input type="password" id="accessToken" class="form-control" placeholder="Masukkan token akses" autocomplete="new-password" required />
           </div>
-          <p id="loginError" style="color:var(--negative); font-size:0.84rem; margin-bottom:12px; display:none;"></p>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Masuk ke Panel CMS</button>
+          <p id="accessError" style="color:var(--negative); font-size:0.84rem; margin-bottom:12px; display:none;"></p>
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="btnVerifyAccess">Sahkan &amp; Masuk</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- ======================== ADMIN CMS WORKSPACE ======================== -->
-  <div class="admin-overlay" id="adminOverlay" role="region" aria-label="Panel Pengurusan Kandungan KopiKu8">
+  <!-- ======================== ADMIN WORKSPACE (Hidden unless verified) ======================== -->
+  <div class="admin-overlay" id="adminOverlay" role="region" aria-label="Panel Pengurusan KopiKu8">
     <div class="admin-topbar">
       <div class="admin-topbar-left">
-        <strong>KopiKu8 Admin CMS</strong>
-        <span id="adminSourceBadge">Tempatan + Google Sheet</span>
+        <strong>KopiKu8 Pengurusan</strong>
+        <span id="adminSourceBadge">Sesi Disahkan</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline-light btn-sm" id="btnAdminClose">Lihat Website</button>
-        <button type="button" class="btn btn-white btn-sm" id="btnAdminLogout">Log Keluar</button>
+        <button type="button" class="btn btn-white btn-sm" id="btnAdminLogout">Tamat Sesi</button>
       </div>
     </div>
 
@@ -549,7 +524,7 @@
         <button type="button" class="admin-nav-btn" data-tab="promo">Video &amp; Promo</button>
         <button type="button" class="admin-nav-btn" data-tab="saham">Harga Saham</button>
         <button type="button" class="admin-nav-btn" data-tab="francais">Francais &amp; Kiosk</button>
-        <button type="button" class="admin-nav-btn" data-tab="sheet">Sambungan Google Sheet</button>
+        <button type="button" class="admin-nav-btn" data-tab="sync">Segerak Data</button>
       </aside>
       <section class="admin-main" id="adminMain"></section>
     </div>

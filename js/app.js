@@ -1,19 +1,23 @@
 /* ==========================================================================
-   KopiKu8 — Main Application Engine & Admin CMS Controller
-   Pure Vanilla JS · Zero external runtime dependencies
+   KopiKu8 — Public Storefront & Discreet Server-Verified Management Engine
+   Security controls:
+   - Zero hardcoded credentials, emails, passwords, or database IDs.
+   - Strict HTML escaping (esc), URL allowlist (safeUrl), color validation (safeColor).
+   - No public CMS/admin status badges or login buttons on the storefront.
+   - Management panel reachable only via discreet #admin hash with server token verification.
    ========================================================================== */
 
 (function () {
-  const CMS = window.KopiKu8CMS;
+  const Store = window.KopiKu8Store;
   const DAYS = window.KOPIKU8_DAYS || ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
 
-  let state = CMS.loadData();
+  let state = Store.loadData();
   let ui = {
     menuCategory: 'Semua',
     menuSearch: '',
     selectedOutletId: (state.Outlets[0] && state.Outlets[0].id) || 'klcc',
     stockRange: '1H',
-    tradeMode: 'buy', // 'buy' | 'sell'
+    tradeMode: 'buy',
     adminTab: 'menu',
     adminOutletFilter: (state.Outlets[0] && state.Outlets[0].id) || 'klcc',
     editingMenuId: null,
@@ -26,7 +30,7 @@
   };
 
   /* ----------------------------------------------------------------------
-     Utility Helpers
+     Security & Utility Helpers
      ---------------------------------------------------------------------- */
   function esc(val) {
     return String(val == null ? '' : val)
@@ -35,6 +39,28 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  // Strict URL allowlist: blocks javascript:, vbscript:, data:text/html, protocol-relative URLs
+  function safeUrl(raw, fallback = '') {
+    const s = String(raw || '').trim();
+    if (!s) return fallback;
+    if (/^assets\/[a-zA-Z0-9/_-]+\.(jpg|jpeg|png|webp|gif|svg|mp4|webm)$/i.test(s) && !s.includes('..')) {
+      return s;
+    }
+    try {
+      const u = new URL(s);
+      if (u.protocol === 'https:') return u.href;
+    } catch {
+      // Fall through to fallback
+    }
+    return fallback;
+  }
+
+  // Strict hex color allowlist to avoid CSS attribute injection
+  function safeColor(raw, fallback = '#1e3932') {
+    const s = String(raw || '').trim();
+    return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s) ? s : fallback;
   }
 
   function num(val, fallback = 0) {
@@ -58,9 +84,9 @@
     if (!Array.isArray(state.Tetapan)) state.Tetapan = [];
     const existing = state.Tetapan.find((r) => String(r.kunci) === key);
     if (existing) {
-      existing.nilai = val;
+      existing.nilai = String(val || '').slice(0, 500);
     } else {
-      state.Tetapan.push({ kunci: key, nilai: val, keterangan: desc || '' });
+      state.Tetapan.push({ kunci: key, nilai: String(val || '').slice(0, 500), keterangan: desc || '' });
     }
   }
 
@@ -100,7 +126,7 @@
   }
 
   function saveState() {
-    CMS.saveData(state);
+    Store.saveData(state);
     renderAll();
   }
 
@@ -158,35 +184,30 @@
     };
   }
 
+  // Strict privacy-enhanced YouTube embed allowlist
   function toYoutubeEmbed(url) {
-    if (!url) return null;
-    if (url.includes('youtube.com/embed/')) return url;
-    const m1 = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
-    if (m1) return `https://www.youtube.com/embed/${m1[1]}?autoplay=1&rel=0`;
-    const m2 = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-    if (m2) return `https://www.youtube.com/embed/${m2[1]}?autoplay=1&rel=0`;
+    try {
+      const u = new URL(String(url || '').trim());
+      if (u.protocol !== 'https:') return null;
+      let id = null;
+      if (u.hostname === 'youtu.be') {
+        id = u.pathname.slice(1);
+      } else if (['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'].includes(u.hostname)) {
+        if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/')[2];
+        else id = u.searchParams.get('v');
+      }
+      if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) {
+        return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      }
+    } catch {
+      // Invalid URL
+    }
     return null;
   }
 
   /* ----------------------------------------------------------------------
-     Public Site Rendering
+     Public Storefront Rendering
      ---------------------------------------------------------------------- */
-  function renderStatusBadges() {
-    const cfg = CMS.loadConfig();
-    const labelMap = {
-      'apps-script': `CMS: Google Sheet Live (Apps Script${cfg.lastSync ? ' · ' + cfg.lastSync : ''})`,
-      'sheet-gviz': `CMS: Google Sheet Live (${cfg.lastSync || 'Segerak'})`,
-      local: 'CMS: Data Tempatan (Sedia untuk Google Sheet)'
-    };
-    const text = labelMap[cfg.source] || labelMap.local;
-    const top = document.getElementById('cmsBadgeText');
-    const foot = document.getElementById('footerSyncStatus');
-    const badge = document.getElementById('adminSourceBadge');
-    if (top) top.textContent = text;
-    if (foot) foot.textContent = text;
-    if (badge) badge.textContent = cfg.source === 'local' ? 'Tempatan / Demo' : 'Google Sheet Live';
-  }
-
   function renderHeroAndSettings() {
     const brand = getSetting('namaJenama', 'KopiKu8');
     document.getElementById('headerBrandName').textContent = brand.toUpperCase();
@@ -195,7 +216,7 @@
     document.getElementById('heroDesc').textContent = getSetting('heroDeskripsi');
     document.getElementById('videoTitle').textContent = getSetting('videoTajuk', 'Di Sebalik Panggang KopiKu8');
     document.getElementById('videoDesc').textContent = getSetting('videoDeskripsi');
-    document.getElementById('videoPosterImg').src = getSetting('videoPoster', 'assets/images/promo-poster.jpg');
+    document.getElementById('videoPosterImg').src = safeUrl(getSetting('videoPoster'), 'assets/images/promo-poster.jpg');
     document.getElementById('footerAddress').textContent = getSetting('alamatHQ');
     document.getElementById('footerContact').textContent = `${getSetting('telefonHQ')} · ${getSetting('emailHubungan')}`;
     document.getElementById('statOutlets').textContent = (state.Outlets || []).length + '+';
@@ -238,10 +259,11 @@
         const basePrice = num(item.harga);
         const hasPromo = promoPrice > 0 && promoPrice < basePrice;
         const available = String(item.tersedia || 'Ya').toLowerCase() !== 'tidak';
+        const imgSrc = safeUrl(item.gambar, 'assets/images/menu-hot-kopi.jpg');
         return `
           <article class="menu-card" data-menu-id="${esc(item.id)}" tabindex="0" role="button" aria-label="Lihat butiran ${esc(item.nama)}">
             <div class="menu-thumb">
-              <img src="${esc(item.gambar || 'assets/images/menu-hot-kopi.jpg')}" alt="${esc(item.nama)}" loading="lazy" />
+              <img src="${esc(imgSrc)}" alt="${esc(item.nama)}" />
               ${item.badge ? `<span class="menu-badge ${hasPromo ? 'promo' : ''}">${esc(item.badge)}</span>` : ''}
             </div>
             <div class="menu-body">
@@ -270,11 +292,12 @@
     const hasPromo = promoPrice > 0 && promoPrice < basePrice;
     const displayPrice = hasPromo ? promoPrice : basePrice;
     const isDrink = item.kategori !== 'Roti & Pastri' && item.kategori !== 'Bijian Kopi';
+    const imgSrc = safeUrl(item.gambar, 'assets/images/menu-hot-kopi.jpg');
 
     document.getElementById('drinkModalTitle').textContent = item.nama;
     document.getElementById('drinkModalBody').innerHTML = `
       <div class="drink-modal-grid">
-        <img src="${esc(item.gambar || 'assets/images/menu-hot-kopi.jpg')}" alt="${esc(item.nama)}" />
+        <img src="${esc(imgSrc)}" alt="${esc(item.nama)}" />
         <div>
           <div class="menu-cat">${esc(item.kategori)} · ${esc(item.saiz || '')}</div>
           <div class="price-group" style="margin:6px 0 12px;">
@@ -305,7 +328,7 @@
               </div>`
               : ''
           }
-          <button type="button" class="btn btn-primary" style="width:100%;" id="btnReserveDrink">Simpan Pilihan Pesanan</button>
+          <button type="button" class="btn btn-primary" style="width:100%;" id="btnReserveDrink">Simpan Pilihan</button>
         </div>
       </div>
     `;
@@ -330,7 +353,7 @@
       });
     }
     document.getElementById('btnReserveDrink').addEventListener('click', () => {
-      toast(`Pilihan "${item.nama}" disimpan untuk demonstrasi pesanan.`);
+      toast(`Pilihan "${item.nama}" disimpan.`);
       closeModal('drinkModal');
     });
 
@@ -346,34 +369,37 @@
     }
 
     grid.innerHTML = promos
-      .map(
-        (p) => `
-        <article class="promo-card" style="background:${esc(p.temaBg || '#1e3932')}; color:${esc(p.temaTeks || '#ffffff')};">
-          <div class="promo-card-content">
-            <div>
-              <span class="promo-discount">${esc(p.diskaunTeks || 'PROMO')}</span>
-              <h3>${esc(p.tajuk)}</h3>
-              <div class="promo-sub">${esc(p.subTajuk)}</div>
-              <p class="promo-desc">${esc(p.penerangan)}</p>
-            </div>
-            <div>
-              <div class="promo-actions">
-                <button type="button" class="voucher-pill" data-copy-code="${esc(p.kod)}" title="Salin kod promo">
-                  <span>KOD: ${esc(p.kod)}</span>
-                </button>
-                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:inherit; border-color:currentColor;" data-poster-id="${esc(p.id)}">
-                  Jana Poster
-                </button>
+      .map((p) => {
+        const bg = safeColor(p.temaBg, '#1e3932');
+        const fg = safeColor(p.temaTeks, '#ffffff');
+        const imgSrc = safeUrl(p.gambar, 'assets/images/hero-kopi.jpg');
+        return `
+          <article class="promo-card" style="background:${bg}; color:${fg};">
+            <div class="promo-card-content">
+              <div>
+                <span class="promo-discount">${esc(p.diskaunTeks || 'PROMO')}</span>
+                <h3>${esc(p.tajuk)}</h3>
+                <div class="promo-sub">${esc(p.subTajuk)}</div>
+                <p class="promo-desc">${esc(p.penerangan)}</p>
               </div>
-              <div class="promo-expiry" style="margin-top:10px;">Template: ${esc(p.jenisTemplate || 'Editorial')} · Sah sehingga ${esc(p.tamatPada || '-')}</div>
+              <div>
+                <div class="promo-actions">
+                  <button type="button" class="voucher-pill" data-copy-code="${esc(p.kod)}" title="Salin kod promo">
+                    <span>KOD: ${esc(p.kod)}</span>
+                  </button>
+                  <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:inherit; border-color:currentColor;" data-poster-id="${esc(p.id)}">
+                    Jana Poster
+                  </button>
+                </div>
+                <div class="promo-expiry" style="margin-top:10px;">Template: ${esc(p.jenisTemplate || 'Editorial')} · Sah sehingga ${esc(p.tamatPada || '-')}</div>
+              </div>
             </div>
-          </div>
-          <div class="promo-card-media">
-            <img src="${esc(p.gambar || 'assets/images/hero-kopi.jpg')}" alt="${esc(p.tajuk)}" loading="lazy" />
-          </div>
-        </article>
-      `
-      )
+            <div class="promo-card-media">
+              <img src="${esc(imgSrc)}" alt="${esc(p.tajuk)}" />
+            </div>
+          </article>
+        `;
+      })
       .join('');
   }
 
@@ -385,42 +411,34 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width;
     const H = canvas.height;
-    const bg = promo.temaBg || '#1e3932';
-    const fg = promo.temaTeks || '#ffffff';
+    const bg = safeColor(promo.temaBg, '#1e3932');
+    const fg = safeColor(promo.temaTeks, '#ffffff');
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle editorial frame
     ctx.strokeStyle = fg;
     ctx.globalAlpha = 0.25;
     ctx.lineWidth = 3;
     ctx.strokeRect(42, 42, W - 84, H - 84);
     ctx.globalAlpha = 1;
 
-    // Brand heading
     ctx.fillStyle = fg;
     ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('KOPIKU8  ·  HAINAN COFFEEHOUSE', 80, 118);
 
-    // Discount badge
     ctx.font = '800 36px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = '#cba258';
-    if (bg.toLowerCase() === '#cba258') ctx.fillStyle = '#1e3932';
+    ctx.fillStyle = bg.toLowerCase() === '#cba258' ? '#1e3932' : '#cba258';
     ctx.fillText((promo.diskaunTeks || 'PROMO').toUpperCase(), 80, 188);
 
-    // Main title wrapped
     ctx.fillStyle = fg;
     ctx.font = '800 64px "Plus Jakarta Sans", sans-serif';
     wrapCanvasText(ctx, promo.tajuk, 80, 270, W - 160, 74);
 
-    // Image placeholder area
     const imgY = 420;
     const imgH = 440;
-    ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.fillRect(80, imgY, W - 160, imgH);
-    ctx.restore();
 
     function drawFooter() {
       ctx.fillStyle = fg;
@@ -437,8 +455,8 @@
     }
 
     const img = new Image();
-    const imgSrc = promo.gambar || 'assets/images/hero-kopi.jpg';
-    if (/^https?:\/\//i.test(imgSrc) && !imgSrc.startsWith(window.location.origin)) {
+    const imgSrc = safeUrl(promo.gambar, 'assets/images/hero-kopi.jpg');
+    if (/^https:\/\//i.test(imgSrc) && !imgSrc.startsWith(window.location.origin)) {
       img.crossOrigin = 'anonymous';
     }
     img.onload = () => {
@@ -460,7 +478,7 @@
     document.getElementById('btnDownloadPoster').onclick = () => {
       try {
         const a = document.createElement('a');
-        a.download = `kopiku8-promo-${(promo.kod || 'poster').toLowerCase()}.png`;
+        a.download = `kopiku8-promo-${String(promo.kod || 'poster').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase()}.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
         toast('Poster promo PNG berjaya dimuat turun.');
@@ -495,7 +513,7 @@
     const s = (state.Saham && state.Saham[0]) || {
       kod: 'KPK8',
       nama: 'KopiKu8 Holdings Berhad',
-      bursa: 'BURSA MY',
+      bursa: 'BURSA MY (Indikatif)',
       hargaSemasa: 2.48,
       hargaTutupSebelum: 2.41,
       hargaBuka: 2.42,
@@ -518,15 +536,13 @@
     const sign = isUp ? '+' : '';
     const deltaText = `${sign}${delta.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
 
-    // Ticker bar
     document.getElementById('tickerBar').innerHTML = `
       <span class="ticker-symbol">${esc(s.kod)}</span>
       <span class="ticker-price">${rm(price)}</span>
-      <span class="ticker-delta ${isUp ? 'up' : 'down'}">${deltaText}</span>
+      <span class="ticker-delta ${isUp ? 'up' : 'down'}">${esc(deltaText)}</span>
       <span style="opacity:0.78;">Beli: ${rm(s.hargaBeli)} · Jual: ${rm(s.hargaJual)}</span>
     `;
 
-    // Main card
     document.getElementById('stockSymbol').textContent = `${s.kod} · ${s.bursa}`;
     document.getElementById('stockCompany').textContent = s.nama;
     document.getElementById('stockPriceBig').textContent = rm(price);
@@ -555,7 +571,7 @@
 
   function updateTradeEstimator() {
     const s = (state.Saham && state.Saham[0]) || { hargaBeli: 2.47, hargaJual: 2.49 };
-    const lots = Math.max(1, parseInt(document.getElementById('lotInput').value || '1', 10));
+    const lots = Math.min(10000, Math.max(1, parseInt(document.getElementById('lotInput').value || '1', 10) || 1));
     const units = lots * 100;
     const unitPrice = ui.tradeMode === 'buy' ? num(s.hargaJual) : num(s.hargaBeli);
     const gross = units * unitPrice;
@@ -608,7 +624,6 @@
     const isUp = prices[prices.length - 1] >= prices[0];
     const lineColor = isUp ? '#00754a' : '#b42318';
 
-    // Grid lines & Y labels
     ctx.strokeStyle = '#ece9e2';
     ctx.lineWidth = 1;
     ctx.fillStyle = '#6c6961';
@@ -631,7 +646,6 @@
       harga: num(p.harga)
     }));
 
-    // Gradient fill
     const grad = ctx.createLinearGradient(0, m.top, 0, m.top + ch);
     grad.addColorStop(0, isUp ? 'rgba(0,117,74,0.18)' : 'rgba(180,35,24,0.16)');
     grad.addColorStop(1, 'rgba(255,255,255,0)');
@@ -643,7 +657,6 @@
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Line
     ctx.beginPath();
     coords.forEach((c, i) => (i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y)));
     ctx.strokeStyle = lineColor;
@@ -652,7 +665,6 @@
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Dots & X labels
     ctx.textAlign = 'center';
     coords.forEach((c, idx) => {
       ctx.fillStyle = '#6c6961';
@@ -669,7 +681,6 @@
       ctx.stroke();
     });
 
-    // Hover Tooltip
     if (ui.chartHoverIdx !== null && coords[ui.chartHoverIdx]) {
       const c = coords[ui.chartHoverIdx];
       const text = `${c.label}: ${rm(c.harga)}`;
@@ -679,7 +690,8 @@
       const by = Math.max(4, c.y - 38);
       ctx.fillStyle = '#1e3932';
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(bx, by, tw, 26, 6) : ctx.rect(bx, by, tw, 26);
+      if (ctx.roundRect) ctx.roundRect(bx, by, tw, 26, 6);
+      else ctx.rect(bx, by, tw, 26);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
@@ -697,6 +709,7 @@
     document.getElementById('franchiseGrid').innerHTML = list
       .map((f) => {
         const popular = String(f.popular).toLowerCase() === 'ya';
+        const imgSrc = safeUrl(f.gambar, 'assets/images/franchise-kiosk.jpg');
         const features = String(f.ciriUtama || '')
           .split('|')
           .map((x) => x.trim())
@@ -704,7 +717,7 @@
         return `
           <article class="franchise-card ${popular ? 'featured' : ''}">
             <div class="franchise-photo">
-              <img src="${esc(f.gambar || 'assets/images/franchise-kiosk.jpg')}" alt="${esc(f.nama)}" loading="lazy" />
+              <img src="${esc(imgSrc)}" alt="${esc(f.nama)}" />
               <span class="franchise-tag ${popular ? 'popular' : ''}">${popular ? 'Paling Popular' : esc(f.kategori)}</span>
             </div>
             <div class="franchise-body">
@@ -732,7 +745,7 @@
   }
 
   /* ----------------------------------------------------------------------
-     Outlets, Daily Operating Hours & Staff
+     Outlets, Daily Operating Hours & Staff (No personal mobile/email PII)
      ---------------------------------------------------------------------- */
   function renderOutlets() {
     const outlets = state.Outlets || [];
@@ -746,7 +759,7 @@
         (o) =>
           `<button type="button" class="outlet-pill ${o.id === ui.selectedOutletId ? 'active' : ''}" data-outlet-id="${esc(o.id)}" role="tab" aria-selected="${o.id === ui.selectedOutletId}">
             <span>${esc(o.bandar)}</span>
-            <span style="opacity:0.75; font-weight:500;">· ${esc(o.nama.replace('KopiKu8 ', ''))}</span>
+            <span style="opacity:0.75; font-weight:500;">· ${esc(String(o.nama).replace('KopiKu8 ', ''))}</span>
           </button>`
       )
       .join('');
@@ -765,7 +778,7 @@
       </div>
       <div class="outlet-info-list">
         <div><strong>Alamat:</strong> ${esc(outlet.alamat)}</div>
-        <div><strong>Telefon:</strong> ${esc(outlet.telefon)} · <strong>Pengurus:</strong> ${esc(outlet.pengurus)}</div>
+        <div><strong>Telefon Cawangan:</strong> ${esc(outlet.telefon)} · <strong>Pengurus:</strong> ${esc(outlet.pengurus)}</div>
         <div style="font-size:0.78rem; color:var(--ink-muted);">Waktu semasa Malaysia (MYT): ${esc(live.today)}, ${esc(live.timeLabel)}</div>
       </div>
       <h4 style="font-size:0.9rem; font-weight:800; margin-bottom:10px; color:var(--green-deep);">Jadual Waktu Kerja Harian</h4>
@@ -796,7 +809,7 @@
       <div class="outlet-summary-head">
         <div>
           <h3>Pengurus &amp; Pasukan Outlet</h3>
-          <div style="font-size:0.84rem; color:var(--ink-muted);">${staff.length} orang kakitangan berdaftar di cawangan ini</div>
+          <div style="font-size:0.84rem; color:var(--ink-muted);">${staff.length} orang kakitangan bertugas di cawangan ini</div>
         </div>
       </div>
       <div class="staff-list">
@@ -812,14 +825,14 @@
                       <span>${esc(s.jawatan)} · ${esc(s.shift)}</span>
                     </div>
                     <div class="staff-meta">
-                      <div>${esc(s.telefon)}</div>
+                      <div>${esc(s.telefon || '')}</div>
                       <div style="color:var(--green-house); font-weight:700;">${esc(s.status || 'Aktif')}</div>
                     </div>
                   </div>
                 `
                 )
                 .join('')
-            : `<p style="color:var(--ink-muted); font-size:0.9rem;">Belum ada rekod pekerja bagi cawangan ini.</p>`
+            : `<p style="color:var(--ink-muted); font-size:0.9rem;">Belum ada rekod pasukan bagi cawangan ini.</p>`
         }
       </div>
     `;
@@ -834,7 +847,7 @@
         (c) => `
         <article class="leader-card">
           <div class="leader-top">
-            <div class="leader-avatar" style="background:${esc(c.warnaAvatar || '#1e3932')};">${esc(initials(c.nama))}</div>
+            <div class="leader-avatar" style="background:${safeColor(c.warnaAvatar, '#1e3932')};">${esc(initials(c.nama))}</div>
             <div>
               <h4>${esc(c.nama)}</h4>
               <div class="leader-role">${esc(c.jawatan)}</div>
@@ -855,7 +868,7 @@
         (b) => `
         <article class="leader-card">
           <div class="leader-top">
-            <div class="leader-avatar" style="background:${esc(b.warnaAvatar || '#2f3d48')};">${esc(initials(b.nama))}</div>
+            <div class="leader-avatar" style="background:${safeColor(b.warnaAvatar, '#2f3d48')};">${esc(initials(b.nama))}</div>
             <div>
               <h4>${esc(b.nama)}</h4>
               <div class="leader-role">${esc(b.jawatan)}</div>
@@ -874,7 +887,6 @@
   }
 
   function renderAll() {
-    renderStatusBadges();
     renderHeroAndSettings();
     renderMenu();
     renderPromos();
@@ -885,13 +897,14 @@
   }
 
   /* ----------------------------------------------------------------------
-     Admin CMS Controller
+     Discreet Server-Verified Admin Controller (No email/password in UI/code)
+     Reachable only via #admin hash.
      ---------------------------------------------------------------------- */
   function openAdmin(tab) {
     if (tab) ui.adminTab = tab;
-    const session = CMS.getSession();
+    const session = Store.getSession();
     if (!session) {
-      openModal('loginModal');
+      openModal('accessModal');
       return;
     }
     document.getElementById('adminOverlay').classList.add('open');
@@ -902,9 +915,16 @@
   function closeAdmin() {
     document.getElementById('adminOverlay').classList.remove('open');
     document.body.style.overflow = '';
+    if (window.location.hash === '#admin') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   }
 
   function renderAdmin() {
+    if (!Store.getSession()) {
+      closeAdmin();
+      return;
+    }
     document.querySelectorAll('#adminSidebar .admin-nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === ui.adminTab);
     });
@@ -935,13 +955,12 @@
       case 'francais':
         renderAdminFrancais(host);
         break;
-      case 'sheet':
-        renderAdminSheet(host);
+      case 'sync':
+        renderAdminSync(host);
         break;
     }
   }
 
-  /* --- Tab 1: Menu --- */
   function renderAdminMenu(host) {
     const editing = (state.Menu || []).find((m) => m.id === ui.editingMenuId) || {};
     host.innerHTML = `
@@ -953,7 +972,7 @@
         <h3 style="margin-bottom:14px; font-size:1.05rem;">${editing.id ? 'Edit Item Menu' : 'Tambah Item Menu Baharu'}</h3>
         <form id="formMenu">
           <div class="form-grid">
-            <div class="form-group"><label>Nama Menu *</label><input name="nama" class="form-control" required value="${esc(editing.nama || '')}" /></div>
+            <div class="form-group"><label>Nama Menu *</label><input name="nama" class="form-control" maxlength="100" required value="${esc(editing.nama || '')}" /></div>
             <div class="form-group"><label>Kategori</label>
               <select name="kategori" class="form-control">
                 ${['Kopi Panas', 'Kopi Ais', 'Teh & Matcha', 'Roti & Pastri', 'Bijian Kopi']
@@ -961,19 +980,19 @@
                   .join('')}
               </select>
             </div>
-            <div class="form-group"><label>Harga Biasa (RM) *</label><input type="number" step="0.01" name="harga" class="form-control" required value="${esc(editing.harga ?? '')}" /></div>
-            <div class="form-group"><label>Harga Promo (RM, 0 jika tiada)</label><input type="number" step="0.01" name="hargaPromo" class="form-control" value="${esc(editing.hargaPromo ?? 0)}" /></div>
-            <div class="form-group"><label>Saiz</label><input name="saiz" class="form-control" value="${esc(editing.saiz || 'Regular 12oz')}" /></div>
-            <div class="form-group"><label>Label / Badge (cth: Baru / -20%)</label><input name="badge" class="form-control" value="${esc(editing.badge || '')}" /></div>
-            <div class="form-group"><label>Kalori</label><input name="kalori" class="form-control" value="${esc(editing.kalori || '-')}" /></div>
+            <div class="form-group"><label>Harga Biasa (RM) *</label><input type="number" step="0.01" min="0" name="harga" class="form-control" required value="${esc(editing.harga ?? '')}" /></div>
+            <div class="form-group"><label>Harga Promo (RM, 0 jika tiada)</label><input type="number" step="0.01" min="0" name="hargaPromo" class="form-control" value="${esc(editing.hargaPromo ?? 0)}" /></div>
+            <div class="form-group"><label>Saiz</label><input name="saiz" class="form-control" maxlength="40" value="${esc(editing.saiz || 'Regular 12oz')}" /></div>
+            <div class="form-group"><label>Label / Badge</label><input name="badge" class="form-control" maxlength="40" value="${esc(editing.badge || '')}" /></div>
+            <div class="form-group"><label>Kalori</label><input name="kalori" class="form-control" maxlength="30" value="${esc(editing.kalori || '-')}" /></div>
             <div class="form-group"><label>Status Tersedia</label>
               <select name="tersedia" class="form-control">
                 <option ${editing.tersedia !== 'Tidak' ? 'selected' : ''}>Ya</option>
                 <option ${editing.tersedia === 'Tidak' ? 'selected' : ''}>Tidak</option>
               </select>
             </div>
-            <div class="form-group full"><label>URL Gambar</label><input name="gambar" class="form-control" value="${esc(editing.gambar || 'assets/images/menu-iced-kopi.jpg')}" /></div>
-            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control">${esc(editing.penerangan || '')}</textarea></div>
+            <div class="form-group full"><label>URL Gambar (assets/... atau HTTPS)</label><input name="gambar" class="form-control" maxlength="300" value="${esc(editing.gambar || 'assets/images/menu-iced-kopi.jpg')}" /></div>
+            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control" maxlength="300">${esc(editing.penerangan || '')}</textarea></div>
           </div>
           <div style="display:flex; gap:10px; margin-top:16px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan Kemas Kini' : 'Tambah Menu'}</button>
@@ -1017,16 +1036,12 @@
         badge: fd.get('badge'),
         kalori: fd.get('kalori'),
         tersedia: fd.get('tersedia'),
-        gambar: fd.get('gambar'),
+        gambar: safeUrl(fd.get('gambar'), 'assets/images/menu-hot-kopi.jpg'),
         penerangan: fd.get('penerangan'),
         pilihan: editing.pilihan || 'Panas / Ais'
       };
-      if (editing.id) {
-        const idx = state.Menu.findIndex((x) => x.id === editing.id);
-        state.Menu[idx] = record;
-      } else {
-        state.Menu.push(record);
-      }
+      if (editing.id) state.Menu[state.Menu.findIndex((x) => x.id === editing.id)] = record;
+      else state.Menu.push(record);
       ui.editingMenuId = null;
       saveState();
       renderAdmin();
@@ -1035,20 +1050,15 @@
 
     const cancel = host.querySelector('#btnCancelMenu');
     if (cancel) cancel.addEventListener('click', () => { ui.editingMenuId = null; renderAdmin(); });
-    host.querySelectorAll('[data-edit-menu]').forEach((b) =>
-      b.addEventListener('click', () => { ui.editingMenuId = b.dataset.editMenu; renderAdmin(); })
-    );
-    host.querySelectorAll('[data-del-menu]').forEach((b) =>
-      b.addEventListener('click', () => {
-        state.Menu = state.Menu.filter((x) => x.id !== b.dataset.delMenu);
-        saveState();
-        renderAdmin();
-        toast('Item menu dipadam.');
-      })
-    );
+    host.querySelectorAll('[data-edit-menu]').forEach((b) => b.addEventListener('click', () => { ui.editingMenuId = b.dataset.editMenu; renderAdmin(); }));
+    host.querySelectorAll('[data-del-menu]').forEach((b) => b.addEventListener('click', () => {
+      state.Menu = state.Menu.filter((x) => x.id !== b.dataset.delMenu);
+      saveState();
+      renderAdmin();
+      toast('Item menu dipadam.');
+    }));
   }
 
-  /* --- Tab 2: Waktu Kerja Harian Outlet --- */
   function renderAdminWaktu(host) {
     const outlets = state.Outlets || [];
     if (!outlets.some((o) => o.id === ui.adminOutletFilter)) ui.adminOutletFilter = outlets[0].id;
@@ -1091,7 +1101,7 @@
                         <option ${r.status === 'Tutup' ? 'selected' : ''}>Tutup</option>
                       </select>
                     </td>
-                    <td><input type="text" name="nota_${r.hari}" class="form-control" value="${esc(r.nota || '')}" placeholder="cth: Waktu operasi biasa" /></td>
+                    <td><input type="text" name="nota_${r.hari}" class="form-control" maxlength="100" value="${esc(r.nota || '')}" /></td>
                   </tr>`
                   )
                   .join('')}
@@ -1130,7 +1140,6 @@
     });
   }
 
-  /* --- Tab 3: Pekerja & Manager Outlet --- */
   function renderAdminStaf(host) {
     const editing = (state.Staf || []).find((s) => s.id === ui.editingStaffId) || {};
     host.innerHTML = `
@@ -1142,16 +1151,15 @@
         <h3 style="margin-bottom:14px; font-size:1.05rem;">${editing.id ? 'Edit Rekod Staf' : 'Tambah Pekerja / Manager Baharu'}</h3>
         <form id="formStaf">
           <div class="form-grid">
-            <div class="form-group"><label>Nama Penuh *</label><input name="nama" class="form-control" required value="${esc(editing.nama || '')}" /></div>
+            <div class="form-group"><label>Nama Penuh *</label><input name="nama" class="form-control" maxlength="100" required value="${esc(editing.nama || '')}" /></div>
             <div class="form-group"><label>Outlet</label>
               <select name="outletId" class="form-control">
                 ${state.Outlets.map((o) => `<option value="${esc(o.id)}" ${editing.outletId === o.id ? 'selected' : ''}>${esc(o.nama)}</option>`).join('')}
               </select>
             </div>
-            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" required value="${esc(editing.jawatan || 'Barista')}" /></div>
-            <div class="form-group"><label>Shift Kerja</label><input name="shift" class="form-control" value="${esc(editing.shift || 'Pagi (08:00 - 16:30)')}" /></div>
-            <div class="form-group"><label>No. Telefon</label><input name="telefon" class="form-control" value="${esc(editing.telefon || '')}" /></div>
-            <div class="form-group"><label>Emel</label><input name="emel" class="form-control" value="${esc(editing.emel || '')}" /></div>
+            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" maxlength="80" required value="${esc(editing.jawatan || 'Barista')}" /></div>
+            <div class="form-group"><label>Shift Kerja</label><input name="shift" class="form-control" maxlength="60" value="${esc(editing.shift || 'Pagi (08:00 - 16:30)')}" /></div>
+            <div class="form-group"><label>No. Sambungan Rasmi (elak nombor peribadi)</label><input name="telefon" class="form-control" maxlength="25" value="${esc(editing.telefon || 'Samb. 800')}" /></div>
           </div>
           <div style="display:flex; gap:10px; margin-top:16px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan' : 'Tambah Staf'}</button>
@@ -1161,7 +1169,7 @@
       </div>
       <div class="admin-card admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Nama</th><th>Outlet</th><th>Jawatan</th><th>Shift</th><th>Telefon</th><th>Tindakan</th></tr></thead>
+          <thead><tr><th>Nama</th><th>Outlet</th><th>Jawatan</th><th>Shift</th><th>Sambungan</th><th>Tindakan</th></tr></thead>
           <tbody>
             ${state.Staf.map((s) => {
               const oName = (state.Outlets.find((o) => o.id === s.outletId) || {}).nama || s.outletId;
@@ -1171,7 +1179,7 @@
                   <td>${esc(oName)}</td>
                   <td>${esc(s.jawatan)}</td>
                   <td>${esc(s.shift)}</td>
-                  <td>${esc(s.telefon)}</td>
+                  <td>${esc(s.telefon || '-')}</td>
                   <td class="actions-cell">
                     <button type="button" class="btn btn-outline btn-sm" data-edit-staf="${esc(s.id)}">Edit</button>
                     <button type="button" class="btn btn-danger btn-sm" data-del-staf="${esc(s.id)}">Padam</button>
@@ -1193,14 +1201,10 @@
         jawatan: fd.get('jawatan'),
         shift: fd.get('shift'),
         telefon: fd.get('telefon'),
-        emel: fd.get('emel'),
         status: 'Aktif'
       };
-      if (editing.id) {
-        state.Staf[state.Staf.findIndex((x) => x.id === editing.id)] = rec;
-      } else {
-        state.Staf.push(rec);
-      }
+      if (editing.id) state.Staf[state.Staf.findIndex((x) => x.id === editing.id)] = rec;
+      else state.Staf.push(rec);
       ui.editingStaffId = null;
       saveState();
       renderAdmin();
@@ -1217,7 +1221,6 @@
     }));
   }
 
-  /* --- Tab 4: C-Level --- */
   function renderAdminCLevel(host) {
     const editing = (state.CLevel || []).find((x) => x.id === ui.editingCLevelId) || {};
     host.innerHTML = `
@@ -1225,13 +1228,12 @@
       <div class="admin-card">
         <form id="formCLevel">
           <div class="form-grid">
-            <div class="form-group"><label>Nama *</label><input name="nama" class="form-control" required value="${esc(editing.nama || '')}" /></div>
-            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" required value="${esc(editing.jawatan || '')}" /></div>
-            <div class="form-group"><label>Jabatan</label><input name="jabatan" class="form-control" value="${esc(editing.jabatan || '')}" /></div>
-            <div class="form-group"><label>Tempoh</label><input name="tempoh" class="form-control" value="${esc(editing.tempoh || 'Sejak 2026')}" /></div>
-            <div class="form-group"><label>Emel</label><input name="emel" class="form-control" value="${esc(editing.emel || '')}" /></div>
-            <div class="form-group"><label>Warna Avatar</label><input type="color" name="warnaAvatar" class="form-control" style="height:42px;" value="${esc(editing.warnaAvatar || '#1e3932')}" /></div>
-            <div class="form-group full"><label>Ringkasan Profil</label><textarea name="bio" class="form-control">${esc(editing.bio || '')}</textarea></div>
+            <div class="form-group"><label>Nama *</label><input name="nama" class="form-control" maxlength="100" required value="${esc(editing.nama || '')}" /></div>
+            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" maxlength="100" required value="${esc(editing.jawatan || '')}" /></div>
+            <div class="form-group"><label>Jabatan</label><input name="jabatan" class="form-control" maxlength="80" value="${esc(editing.jabatan || '')}" /></div>
+            <div class="form-group"><label>Tempoh</label><input name="tempoh" class="form-control" maxlength="40" value="${esc(editing.tempoh || 'Sejak 2026')}" /></div>
+            <div class="form-group"><label>Warna Avatar</label><input type="color" name="warnaAvatar" class="form-control" style="height:42px;" value="${safeColor(editing.warnaAvatar, '#1e3932')}" /></div>
+            <div class="form-group full"><label>Ringkasan Profil</label><textarea name="bio" class="form-control" maxlength="400">${esc(editing.bio || '')}</textarea></div>
           </div>
           <div style="margin-top:16px; display:flex; gap:10px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan' : 'Tambah C-Level'}</button>
@@ -1267,8 +1269,7 @@
         jawatan: fd.get('jawatan'),
         jabatan: fd.get('jabatan'),
         tempoh: fd.get('tempoh'),
-        emel: fd.get('emel'),
-        warnaAvatar: fd.get('warnaAvatar'),
+        warnaAvatar: safeColor(fd.get('warnaAvatar'), '#1e3932'),
         bio: fd.get('bio')
       };
       if (editing.id) state.CLevel[state.CLevel.findIndex((x) => x.id === editing.id)] = rec;
@@ -1289,7 +1290,6 @@
     }));
   }
 
-  /* --- Tab 5: Board of Directors --- */
   function renderAdminBOD(host) {
     const editing = (state.BOD || []).find((x) => x.id === ui.editingBodId) || {};
     host.innerHTML = `
@@ -1297,17 +1297,17 @@
       <div class="admin-card">
         <form id="formBOD">
           <div class="form-grid">
-            <div class="form-group"><label>Nama *</label><input name="nama" class="form-control" required value="${esc(editing.nama || '')}" /></div>
-            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" required value="${esc(editing.jawatan || '')}" /></div>
+            <div class="form-group"><label>Nama *</label><input name="nama" class="form-control" maxlength="100" required value="${esc(editing.nama || '')}" /></div>
+            <div class="form-group"><label>Jawatan *</label><input name="jawatan" class="form-control" maxlength="100" required value="${esc(editing.jawatan || '')}" /></div>
             <div class="form-group"><label>Kategori</label>
               <select name="kategori" class="form-control">
                 ${['Bebas', 'Bukan Bebas', 'Eksekutif', 'Wakil Pelabur'].map((k) => `<option ${editing.kategori === k ? 'selected' : ''}>${k}</option>`).join('')}
               </select>
             </div>
-            <div class="form-group"><label>Jawatankuasa</label><input name="jawatankuasa" class="form-control" value="${esc(editing.jawatankuasa || '')}" /></div>
-            <div class="form-group"><label>Tahun Dilantik</label><input name="tahunLantik" class="form-control" value="${esc(editing.tahunLantik || '2026')}" /></div>
-            <div class="form-group"><label>Warna Avatar</label><input type="color" name="warnaAvatar" class="form-control" style="height:42px;" value="${esc(editing.warnaAvatar || '#2f3d48')}" /></div>
-            <div class="form-group full"><label>Ringkasan Profil</label><textarea name="bio" class="form-control">${esc(editing.bio || '')}</textarea></div>
+            <div class="form-group"><label>Jawatankuasa</label><input name="jawatankuasa" class="form-control" maxlength="100" value="${esc(editing.jawatankuasa || '')}" /></div>
+            <div class="form-group"><label>Tahun Dilantik</label><input name="tahunLantik" class="form-control" maxlength="10" value="${esc(editing.tahunLantik || '2026')}" /></div>
+            <div class="form-group"><label>Warna Avatar</label><input type="color" name="warnaAvatar" class="form-control" style="height:42px;" value="${safeColor(editing.warnaAvatar, '#2f3d48')}" /></div>
+            <div class="form-group full"><label>Ringkasan Profil</label><textarea name="bio" class="form-control" maxlength="400">${esc(editing.bio || '')}</textarea></div>
           </div>
           <div style="margin-top:16px; display:flex; gap:10px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan' : 'Tambah Pengarah'}</button>
@@ -1344,7 +1344,7 @@
         kategori: fd.get('kategori'),
         jawatankuasa: fd.get('jawatankuasa'),
         tahunLantik: fd.get('tahunLantik'),
-        warnaAvatar: fd.get('warnaAvatar'),
+        warnaAvatar: safeColor(fd.get('warnaAvatar'), '#2f3d48'),
         bio: fd.get('bio')
       };
       if (editing.id) state.BOD[state.BOD.findIndex((x) => x.id === editing.id)] = rec;
@@ -1365,7 +1365,6 @@
     }));
   }
 
-  /* --- Tab 6: Video & Promo Templates --- */
   function renderAdminPromo(host) {
     const editing = (state.Promo || []).find((p) => p.id === ui.editingPromoId) || {};
     host.innerHTML = `
@@ -1374,10 +1373,10 @@
         <h3 style="margin-bottom:14px; font-size:1.05rem;">Tetapan Video Kempen</h3>
         <form id="formVideo">
           <div class="form-grid">
-            <div class="form-group"><label>Tajuk Video</label><input name="videoTajuk" class="form-control" value="${esc(getSetting('videoTajuk'))}" /></div>
-            <div class="form-group"><label>URL Video (MP4 atau YouTube)</label><input name="videoUrl" class="form-control" placeholder="https://youtu.be/... atau .mp4" value="${esc(getSetting('videoUrl'))}" /></div>
-            <div class="form-group full"><label>Poster Video (URL / laluan tempatan)</label><input name="videoPoster" class="form-control" value="${esc(getSetting('videoPoster'))}" /></div>
-            <div class="form-group full"><label>Penerangan Video</label><textarea name="videoDeskripsi" class="form-control">${esc(getSetting('videoDeskripsi'))}</textarea></div>
+            <div class="form-group"><label>Tajuk Video</label><input name="videoTajuk" class="form-control" maxlength="100" value="${esc(getSetting('videoTajuk'))}" /></div>
+            <div class="form-group"><label>URL Video (HTTPS MP4 atau YouTube)</label><input name="videoUrl" class="form-control" maxlength="300" placeholder="https://youtu.be/... atau .mp4" value="${esc(getSetting('videoUrl'))}" /></div>
+            <div class="form-group full"><label>Poster Video (assets/... atau HTTPS)</label><input name="videoPoster" class="form-control" maxlength="300" value="${esc(getSetting('videoPoster'))}" /></div>
+            <div class="form-group full"><label>Penerangan Video</label><textarea name="videoDeskripsi" class="form-control" maxlength="300">${esc(getSetting('videoDeskripsi'))}</textarea></div>
           </div>
           <button type="submit" class="btn btn-primary btn-sm" style="margin-top:14px;">Simpan Video Promosi</button>
         </form>
@@ -1387,15 +1386,15 @@
         <h3 style="margin-bottom:14px; font-size:1.05rem;">${editing.id ? 'Edit Template Promo' : 'Tambah Template Promo / Diskaun'}</h3>
         <form id="formPromo">
           <div class="form-grid">
-            <div class="form-group"><label>Tajuk Kempen *</label><input name="tajuk" class="form-control" required value="${esc(editing.tajuk || '')}" /></div>
-            <div class="form-group"><label>Sub-Tajuk</label><input name="subTajuk" class="form-control" value="${esc(editing.subTajuk || '')}" /></div>
-            <div class="form-group"><label>Kod Baucar *</label><input name="kod" class="form-control" required value="${esc(editing.kod || '')}" /></div>
-            <div class="form-group"><label>Teks Diskaun *</label><input name="diskaunTeks" class="form-control" required placeholder="cth: 20% OFF / RM 10" value="${esc(editing.diskaunTeks || '')}" /></div>
-            <div class="form-group"><label>Warna Latar</label><input type="color" name="temaBg" class="form-control" style="height:42px;" value="${esc(editing.temaBg || '#1e3932')}" /></div>
-            <div class="form-group"><label>Warna Teks</label><input type="color" name="temaTeks" class="form-control" style="height:42px;" value="${esc(editing.temaTeks || '#ffffff')}" /></div>
+            <div class="form-group"><label>Tajuk Kempen *</label><input name="tajuk" class="form-control" maxlength="100" required value="${esc(editing.tajuk || '')}" /></div>
+            <div class="form-group"><label>Sub-Tajuk</label><input name="subTajuk" class="form-control" maxlength="120" value="${esc(editing.subTajuk || '')}" /></div>
+            <div class="form-group"><label>Kod Baucar *</label><input name="kod" class="form-control" maxlength="30" required value="${esc(editing.kod || '')}" /></div>
+            <div class="form-group"><label>Teks Diskaun *</label><input name="diskaunTeks" class="form-control" maxlength="30" required value="${esc(editing.diskaunTeks || '')}" /></div>
+            <div class="form-group"><label>Warna Latar</label><input type="color" name="temaBg" class="form-control" style="height:42px;" value="${safeColor(editing.temaBg, '#1e3932')}" /></div>
+            <div class="form-group"><label>Warna Teks</label><input type="color" name="temaTeks" class="form-control" style="height:42px;" value="${safeColor(editing.temaTeks, '#ffffff')}" /></div>
             <div class="form-group"><label>Tarikh Tamat</label><input type="date" name="tamatPada" class="form-control" value="${esc(editing.tamatPada || '2027-06-30')}" /></div>
-            <div class="form-group"><label>URL Gambar</label><input name="gambar" class="form-control" value="${esc(editing.gambar || 'assets/images/hero-kopi.jpg')}" /></div>
-            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control">${esc(editing.penerangan || '')}</textarea></div>
+            <div class="form-group"><label>URL Gambar</label><input name="gambar" class="form-control" maxlength="300" value="${esc(editing.gambar || 'assets/images/hero-kopi.jpg')}" /></div>
+            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control" maxlength="300">${esc(editing.penerangan || '')}</textarea></div>
           </div>
           <div style="margin-top:16px; display:flex; gap:10px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan' : 'Tambah Promo'}</button>
@@ -1427,8 +1426,8 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       setSetting('videoTajuk', fd.get('videoTajuk'));
-      setSetting('videoUrl', fd.get('videoUrl'));
-      setSetting('videoPoster', fd.get('videoPoster'));
+      setSetting('videoUrl', safeUrl(fd.get('videoUrl'), ''));
+      setSetting('videoPoster', safeUrl(fd.get('videoPoster'), 'assets/images/promo-poster.jpg'));
       setSetting('videoDeskripsi', fd.get('videoDeskripsi'));
       saveState();
       toast('Tetapan video promosi disimpan.');
@@ -1441,13 +1440,13 @@
         id: editing.id || 'p_' + Date.now(),
         tajuk: fd.get('tajuk'),
         subTajuk: fd.get('subTajuk'),
-        kod: String(fd.get('kod')).toUpperCase(),
+        kod: String(fd.get('kod')).toUpperCase().replace(/[^A-Z0-9_-]/g, ''),
         diskaunTeks: fd.get('diskaunTeks'),
         jenisTemplate: editing.jenisTemplate || 'Editorial',
-        temaBg: fd.get('temaBg'),
-        temaTeks: fd.get('temaTeks'),
+        temaBg: safeColor(fd.get('temaBg'), '#1e3932'),
+        temaTeks: safeColor(fd.get('temaTeks'), '#ffffff'),
         tamatPada: fd.get('tamatPada'),
-        gambar: fd.get('gambar'),
+        gambar: safeUrl(fd.get('gambar'), 'assets/images/hero-kopi.jpg'),
         penerangan: fd.get('penerangan'),
         aktif: 'Ya'
       };
@@ -1469,7 +1468,6 @@
     }));
   }
 
-  /* --- Tab 7: Harga Saham --- */
   function renderAdminSaham(host) {
     const s = (state.Saham && state.Saham[0]) || {};
     host.innerHTML = `
@@ -1477,16 +1475,16 @@
       <div class="admin-card">
         <form id="formSaham">
           <div class="form-grid">
-            <div class="form-group"><label>Kod Saham</label><input name="kod" class="form-control" value="${esc(s.kod || 'KPK8')}" /></div>
-            <div class="form-group"><label>Harga Semasa (RM)</label><input type="number" step="0.01" name="hargaSemasa" class="form-control" value="${esc(s.hargaSemasa)}" /></div>
-            <div class="form-group"><label>Tutup Sebelum (RM)</label><input type="number" step="0.01" name="hargaTutupSebelum" class="form-control" value="${esc(s.hargaTutupSebelum)}" /></div>
-            <div class="form-group"><label>Harga Buka (RM)</label><input type="number" step="0.01" name="hargaBuka" class="form-control" value="${esc(s.hargaBuka)}" /></div>
-            <div class="form-group"><label>Harga Beli / Bid (RM)</label><input type="number" step="0.01" name="hargaBeli" class="form-control" value="${esc(s.hargaBeli)}" /></div>
-            <div class="form-group"><label>Harga Jual / Ask (RM)</label><input type="number" step="0.01" name="hargaJual" class="form-control" value="${esc(s.hargaJual)}" /></div>
-            <div class="form-group"><label>Tertinggi Hari (RM)</label><input type="number" step="0.01" name="tertinggiHari" class="form-control" value="${esc(s.tertinggiHari)}" /></div>
-            <div class="form-group"><label>Terendah Hari (RM)</label><input type="number" step="0.01" name="terendahHari" class="form-control" value="${esc(s.terendahHari)}" /></div>
-            <div class="form-group"><label>Volum Dagangan</label><input type="number" name="volum" class="form-control" value="${esc(s.volum)}" /></div>
-            <div class="form-group"><label>Modal Pasaran</label><input name="modalPasaran" class="form-control" value="${esc(s.modalPasaran)}" /></div>
+            <div class="form-group"><label>Kod Saham</label><input name="kod" class="form-control" maxlength="12" value="${esc(s.kod || 'KPK8')}" /></div>
+            <div class="form-group"><label>Harga Semasa (RM)</label><input type="number" step="0.01" min="0" name="hargaSemasa" class="form-control" value="${esc(s.hargaSemasa)}" /></div>
+            <div class="form-group"><label>Tutup Sebelum (RM)</label><input type="number" step="0.01" min="0" name="hargaTutupSebelum" class="form-control" value="${esc(s.hargaTutupSebelum)}" /></div>
+            <div class="form-group"><label>Harga Buka (RM)</label><input type="number" step="0.01" min="0" name="hargaBuka" class="form-control" value="${esc(s.hargaBuka)}" /></div>
+            <div class="form-group"><label>Harga Beli / Bid (RM)</label><input type="number" step="0.01" min="0" name="hargaBeli" class="form-control" value="${esc(s.hargaBeli)}" /></div>
+            <div class="form-group"><label>Harga Jual / Ask (RM)</label><input type="number" step="0.01" min="0" name="hargaJual" class="form-control" value="${esc(s.hargaJual)}" /></div>
+            <div class="form-group"><label>Tertinggi Hari (RM)</label><input type="number" step="0.01" min="0" name="tertinggiHari" class="form-control" value="${esc(s.tertinggiHari)}" /></div>
+            <div class="form-group"><label>Terendah Hari (RM)</label><input type="number" step="0.01" min="0" name="terendahHari" class="form-control" value="${esc(s.terendahHari)}" /></div>
+            <div class="form-group"><label>Volum Dagangan</label><input type="number" min="0" name="volum" class="form-control" value="${esc(s.volum)}" /></div>
+            <div class="form-group"><label>Modal Pasaran</label><input name="modalPasaran" class="form-control" maxlength="40" value="${esc(s.modalPasaran)}" /></div>
           </div>
           <div style="margin-top:16px;">
             <button type="submit" class="btn btn-primary btn-sm">Kemas Kini Sebut Harga &amp; Rekod Graf</button>
@@ -1514,42 +1512,37 @@
         modalPasaran: fd.get('modalPasaran'),
         kemaskini: new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' }) + ' MYT'
       };
-      // Append point to 1H chart so chart reacts immediately
       state.SahamSejarah.push({ tempoh: '1H', label: nowLabel, harga: newPrice, volum: num(fd.get('volum')) });
       const h1 = state.SahamSejarah.filter((p) => p.tempoh === '1H');
-      if (h1.length > 12) {
-        const drop = h1[0];
-        state.SahamSejarah = state.SahamSejarah.filter((p) => p !== drop);
-      }
+      if (h1.length > 12) state.SahamSejarah = state.SahamSejarah.filter((p) => p !== h1[0]);
       saveState();
       toast('Harga saham dan graf berjaya dikemaskini.');
     });
   }
 
-  /* --- Tab 8: Francais & Kiosk --- */
   function renderAdminFrancais(host) {
     const editing = (state.Francais || []).find((f) => f.id === ui.editingFranchiseId) || {};
-    const inquiries = CMS.loadInquiries();
+    const inquiries = Store.loadInquiriesLocal();
     host.innerHTML = `
       <div class="admin-panel-head"><h2>Harga Francais, Kiosk &amp; Gerai</h2></div>
       <div class="admin-card">
         <form id="formFrancais">
           <div class="form-grid">
-            <div class="form-group"><label>Nama Pakej *</label><input name="nama" class="form-control" required value="${esc(editing.nama || '')}" /></div>
-            <div class="form-group"><label>Kategori</label><input name="kategori" class="form-control" value="${esc(editing.kategori || 'Kiosk')}" /></div>
-            <div class="form-group"><label>Harga Mula (RM) *</label><input type="number" name="hargaMula" class="form-control" required value="${esc(editing.hargaMula || 88000)}" /></div>
-            <div class="form-group"><label>Keluasan Tapak</label><input name="keluasan" class="form-control" value="${esc(editing.keluasan || '100 - 200 kps')}" /></div>
-            <div class="form-group"><label>Yuran Francais</label><input name="yuranFrancais" class="form-control" value="${esc(editing.yuranFrancais || 'RM 25,000')}" /></div>
-            <div class="form-group"><label>Royalti</label><input name="royalti" class="form-control" value="${esc(editing.royalti || '5%')}" /></div>
-            <div class="form-group"><label>Anggaran ROI</label><input name="anggaranROI" class="form-control" value="${esc(editing.anggaranROI || '12 - 18 Bulan')}" /></div>
+            <div class="form-group"><label>Nama Pakej *</label><input name="nama" class="form-control" maxlength="80" required value="${esc(editing.nama || '')}" /></div>
+            <div class="form-group"><label>Kategori</label><input name="kategori" class="form-control" maxlength="50" value="${esc(editing.kategori || 'Kiosk')}" /></div>
+            <div class="form-group"><label>Harga Mula (RM) *</label><input type="number" min="0" name="hargaMula" class="form-control" required value="${esc(editing.hargaMula || 88000)}" /></div>
+            <div class="form-group"><label>Keluasan Tapak</label><input name="keluasan" class="form-control" maxlength="40" value="${esc(editing.keluasan || '100 - 200 kps')}" /></div>
+            <div class="form-group"><label>Yuran Francais</label><input name="yuranFrancais" class="form-control" maxlength="40" value="${esc(editing.yuranFrancais || 'RM 25,000')}" /></div>
+            <div class="form-group"><label>Royalti</label><input name="royalti" class="form-control" maxlength="20" value="${esc(editing.royalti || '5%')}" /></div>
+            <div class="form-group"><label>Anggaran ROI</label><input name="anggaranROI" class="form-control" maxlength="40" value="${esc(editing.anggaranROI || '12 - 18 Bulan')}" /></div>
             <div class="form-group"><label>Pakej Popular?</label>
               <select name="popular" class="form-control">
                 <option ${editing.popular === 'Ya' ? 'selected' : ''}>Ya</option>
                 <option ${editing.popular !== 'Ya' ? 'selected' : ''}>Tidak</option>
               </select>
             </div>
-            <div class="form-group full"><label>Ciri Utama (asingkan dengan simbol |)</label><input name="ciriUtama" class="form-control" value="${esc(editing.ciriUtama || '')}" /></div>
-            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control">${esc(editing.penerangan || '')}</textarea></div>
+            <div class="form-group full"><label>Ciri Utama (asingkan dengan |)</label><input name="ciriUtama" class="form-control" maxlength="300" value="${esc(editing.ciriUtama || '')}" /></div>
+            <div class="form-group full"><label>Penerangan</label><textarea name="penerangan" class="form-control" maxlength="350">${esc(editing.penerangan || '')}</textarea></div>
           </div>
           <div style="margin-top:16px; display:flex; gap:10px;">
             <button type="submit" class="btn btn-primary btn-sm">${editing.id ? 'Simpan Pakej' : 'Tambah Pakej'}</button>
@@ -1557,7 +1550,6 @@
           </div>
         </form>
       </div>
-
       <div class="admin-card admin-table-wrap">
         <table class="admin-table">
           <thead><tr><th>Pakej</th><th>Kategori</th><th>Harga</th><th>ROI</th><th>Tindakan</th></tr></thead>
@@ -1575,11 +1567,10 @@
           </tbody>
         </table>
       </div>
-
       ${
         inquiries.length
           ? `<div class="admin-card admin-table-wrap">
-              <h3 style="margin-bottom:12px; font-size:1rem;">Permohonan Francais Diterima (${inquiries.length})</h3>
+              <h3 style="margin-bottom:12px; font-size:1rem;">Permohonan Francais Tempatan (${inquiries.length})</h3>
               <table class="admin-table">
                 <thead><tr><th>Tarikh</th><th>Nama</th><th>Pakej</th><th>Telefon</th><th>Lokasi</th></tr></thead>
                 <tbody>${inquiries.map((i) => `<tr><td>${esc(i.tarikh)}</td><td>${esc(i.nama)}</td><td>${esc(i.pakej)}</td><td>${esc(i.telefon)}</td><td>${esc(i.lokasi || '-')}</td></tr>`).join('')}</tbody>
@@ -1604,7 +1595,7 @@
         popular: fd.get('popular'),
         ciriUtama: fd.get('ciriUtama'),
         penerangan: fd.get('penerangan'),
-        gambar: editing.gambar || 'assets/images/franchise-kiosk.jpg'
+        gambar: safeUrl(editing.gambar, 'assets/images/franchise-kiosk.jpg')
       };
       if (editing.id) state.Francais[state.Francais.findIndex((x) => x.id === editing.id)] = rec;
       else state.Francais.push(rec);
@@ -1624,90 +1615,46 @@
     }));
   }
 
-  /* --- Tab 9: Sambungan Google Sheet --- */
-  function renderAdminSheet(host) {
-    const cfg = CMS.loadConfig();
+  function renderAdminSync(host) {
+    const session = Store.getSession();
     host.innerHTML = `
-      <div class="admin-panel-head"><h2>Sambungan Google Sheet CMS</h2></div>
-
-      <div class="callout-note">
-        <strong>Google Sheet Rasmi Anda Sudah Disediakan:</strong><br />
-        ID: <code>${esc(window.KOPIKU8_DEFAULT_SHEET_ID)}</code> — 11 tab lengkap (<code>Menu</code>, <code>Outlets</code>, <code>WaktuKerja</code>, <code>Staf</code>, <code>CLevel</code>, <code>BOD</code>, <code>Promo</code>, <code>Saham</code>, <code>SahamSejarah</code>, <code>Francais</code>, <code>Tetapan</code>).<br />
-        <a href="https://docs.google.com/spreadsheets/d/${esc(window.KOPIKU8_DEFAULT_SHEET_ID)}/edit" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">Buka Google Sheet KopiKu8 Website CMS →</a>
-      </div>
-
+      <div class="admin-panel-head"><h2>Segerak Data Pelayan</h2></div>
       <div class="admin-card">
-        <h3 style="margin-bottom:14px; font-size:1.05rem;">Konfigurasi Sambungan Langsung</h3>
-        <form id="formSheetCfg">
-          <div class="form-grid">
-            <div class="form-group full">
-              <label>Google Sheet ID (Baca Sahaja jika dikongsi "Anyone with the link")</label>
-              <input name="sheetId" class="form-control" value="${esc(cfg.sheetId)}" />
-            </div>
-            <div class="form-group full">
-              <label>URL Google Apps Script Web App (Baca &amp; Tulis Dua Hala — Disyorkan)</label>
-              <input name="appsScriptUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(cfg.appsScriptUrl)}" />
-            </div>
-          </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
-            <button type="submit" class="btn btn-primary btn-sm">Simpan Tetapan</button>
-            <button type="button" class="btn btn-outline-green btn-sm" id="btnPullSheet">Tarik Data Dari Sheet</button>
-            <button type="button" class="btn btn-dark btn-sm" id="btnPushSheet">Hantar Semua ke Sheet</button>
-          </div>
-        </form>
-        <p id="sheetSyncMsg" style="font-size:0.84rem; color:var(--ink-muted); margin-top:14px;">Status semasa: <strong>${esc(cfg.source)}</strong>${cfg.lastSync ? ` · Segerak terakhir: ${esc(cfg.lastSync)}` : ''}</p>
-      </div>
-
-      <div class="admin-card">
-        <h3 style="margin-bottom:12px; font-size:1.05rem;">Langkah Pemasangan 5 Minit (Google Apps Script)</h3>
-        <ol style="margin-left:20px; display:flex; flex-direction:column; gap:8px; font-size:0.9rem; color:var(--ink-soft); margin-bottom:14px;">
-          <li>Buka Google Sheet <strong>KopiKu8 Website CMS</strong>.</li>
-          <li>Klik <strong>Extensions &rarr; Apps Script</strong>.</li>
-          <li>Tampal fail <code>apps-script/Code.gs</code> dari repositori ini, kemudian tekan <strong>Save</strong>.</li>
-          <li>Klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Access: <em>Anyone</em>).</li>
-          <li>Salin URL Web App tersebut dan tampal di ruangan di atas.</li>
-        </ol>
+        <p style="font-size:0.9rem; color:var(--ink-soft); margin-bottom:16px;">
+          Sesi aktif disahkan pada <strong>${esc(session ? session.verifiedAt : '-')}</strong>. Data disimpan dalam sesi memori sementara pelayar sahaja dan tidak mendedahkan ID pangkalan data di halaman awam.
+        </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a href="apps-script/Code.gs" target="_blank" class="btn btn-outline btn-sm">Buka Code.gs</a>
-          <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Eksport JSON Penuh</button>
+          <button type="button" class="btn btn-outline-green btn-sm" id="btnPullRemote">Tarik Data Terkini</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPushRemote">Simpan Semua ke Pelayan</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">Eksport JSON</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnExportMenuCsv">Eksport Menu CSV</button>
-          <button type="button" class="btn btn-danger btn-sm" id="btnResetSeed">Reset Data Asal</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetSeed">Reset Data Contoh</button>
         </div>
+        <p id="syncMsg" style="font-size:0.84rem; color:var(--ink-muted); margin-top:14px;"></p>
       </div>
     `;
 
-    host.querySelector('#formSheetCfg').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const next = { ...CMS.loadConfig(), sheetId: String(fd.get('sheetId')).trim(), appsScriptUrl: String(fd.get('appsScriptUrl')).trim() };
-      CMS.saveConfig(next);
-      toast('Tetapan Google Sheet disimpan.');
-      renderStatusBadges();
-    });
-
-    host.querySelector('#btnPullSheet').addEventListener('click', async () => {
-      const msg = host.querySelector('#sheetSyncMsg');
-      msg.textContent = 'Menyambung ke Google Sheet...';
+    host.querySelector('#btnPullRemote').addEventListener('click', async () => {
+      const msg = host.querySelector('#syncMsg');
+      msg.textContent = 'Menarik data daripada pelayan...';
       try {
-        const res = await CMS.pullFromSheet();
-        state = res.data;
+        state = await Store.pullFromEndpoint();
         renderAll();
-        msg.textContent = `Berjaya tarik data daripada Google Sheet (${res.source}).`;
-        toast('Data berjaya disegerak daripada Google Sheet!');
+        msg.textContent = 'Data terkini berjaya disegerak.';
+        toast('Data berjaya disegerak.');
       } catch (err) {
         msg.textContent = 'Ralat: ' + err.message;
         toast(err.message, true);
       }
     });
 
-    host.querySelector('#btnPushSheet').addEventListener('click', async () => {
-      const msg = host.querySelector('#sheetSyncMsg');
-      msg.textContent = 'Menghantar semua tab ke Google Sheet...';
+    host.querySelector('#btnPushRemote').addEventListener('click', async () => {
+      const msg = host.querySelector('#syncMsg');
+      msg.textContent = 'Menghantar perubahan ke pelayan...';
       try {
-        await CMS.pushToSheet(state);
-        renderStatusBadges();
-        msg.textContent = 'Semua perubahan berjaya ditulis ke Google Sheet.';
-        toast('Semua perubahan disimpan ke Google Sheet!');
+        await Store.pushToEndpoint(state);
+        msg.textContent = 'Semua perubahan berjaya disimpan.';
+        toast('Semua perubahan disimpan.');
       } catch (err) {
         msg.textContent = 'Ralat: ' + err.message;
         toast(err.message, true);
@@ -1715,17 +1662,17 @@
     });
 
     host.querySelector('#btnExportJson').addEventListener('click', () => {
-      CMS.downloadFile('kopiku8-cms-backup.json', JSON.stringify(state, null, 2), 'application/json');
+      Store.downloadFile('kopiku8-data-backup.json', JSON.stringify(state, null, 2), 'application/json');
       toast('Fail JSON dieksport.');
     });
 
     host.querySelector('#btnExportMenuCsv').addEventListener('click', () => {
-      CMS.downloadFile('kopiku8-menu.csv', CMS.toCsv(state.Menu), 'text/csv');
+      Store.downloadFile('kopiku8-menu.csv', Store.toCsv(state.Menu), 'text/csv');
       toast('Fail Menu CSV dieksport.');
     });
 
     host.querySelector('#btnResetSeed').addEventListener('click', () => {
-      state = CMS.resetData();
+      state = Store.resetData();
       renderAll();
       renderAdmin();
       toast('Data dipulihkan kepada contoh asal.');
@@ -1736,55 +1683,29 @@
      Event Wiring
      ---------------------------------------------------------------------- */
   function bindEvents() {
-    // Mobile nav toggle
     const btnMobile = document.getElementById('btnMobileMenu');
     const mobileNav = document.getElementById('mobileNav');
     btnMobile.addEventListener('click', () => mobileNav.classList.toggle('open'));
     mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.classList.remove('open')));
 
-    // Admin triggers
-    document.getElementById('btnOpenAdmin').addEventListener('click', () => openAdmin('menu'));
-    document.getElementById('btnOpenAdminMobile').addEventListener('click', () => { mobileNav.classList.remove('open'); openAdmin('menu'); });
-    document.getElementById('btnBannerOpenSheet').addEventListener('click', () => openAdmin('sheet'));
-    document.getElementById('footerAdminLink').addEventListener('click', (e) => { e.preventDefault(); openAdmin('menu'); });
-    document.getElementById('footerSheetLink').addEventListener('click', (e) => { e.preventDefault(); openAdmin('sheet'); });
-
-    document.querySelectorAll('[data-admin-tab]').forEach((b) =>
-      b.addEventListener('click', () => openAdmin(b.dataset.adminTab))
-    );
-
-    // Quick sync button in ticker
-    document.getElementById('btnQuickSync').addEventListener('click', async () => {
-      try {
-        const res = await CMS.pullFromSheet();
-        state = res.data;
-        renderAll();
-        toast('Berjaya disegerak daripada Google Sheet!');
-      } catch (err) {
-        toast('Masukkan URL Apps Script di Panel Admin > Sambungan Google Sheet.', true);
-      }
-    });
-
-    // Video play handler
+    // Video play handler (strict allowlist)
     document.getElementById('btnPlayVideo').addEventListener('click', () => {
       const url = getSetting('videoUrl', '').trim();
       const box = document.getElementById('videoContainer');
       const yt = toYoutubeEmbed(url);
       if (yt) {
-        box.innerHTML = `<iframe src="${esc(yt)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Video Promosi KopiKu8"></iframe>`;
-      } else if (url && /\.mp4|\.webm|\.mov/i.test(url)) {
-        box.innerHTML = `<video src="${esc(url)}" controls autoplay playsinline poster="${esc(getSetting('videoPoster'))}"></video>`;
+        box.innerHTML = `<iframe src="${esc(yt)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Video Promosi KopiKu8"></iframe>`;
+      } else if (url && safeUrl(url) && /\.(mp4|webm)$/i.test(url)) {
+        box.innerHTML = `<video src="${esc(safeUrl(url))}" controls autoplay playsinline poster="${esc(safeUrl(getSetting('videoPoster'), 'assets/images/promo-poster.jpg'))}"></video>`;
       } else {
-        // Graceful editorial campaign showcase when video URL is not yet linked
         box.innerHTML = `
           <div style="width:100%; height:100%; background:var(--green-deep); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; text-align:center; gap:14px;">
-            <span style="font-size:0.78rem; letter-spacing:0.14em; color:var(--gold-roast); font-weight:700; text-transform:uppercase;">Pratonton Kempen KopiKu8</span>
-            <h4 style="font-size:1.5rem; font-weight:800;">URL video promosi belum ditetapkan</h4>
-            <p style="max-width:44ch; font-size:0.9rem; color:rgba(255,255,255,0.78);">Tambah pautan video MP4 atau YouTube melalui <strong>Panel Admin &rarr; Video &amp; Promo</strong> atau terus di tab <code>Tetapan</code> Google Sheet.</p>
-            <button type="button" class="btn btn-white btn-sm" id="btnSetVideoNow">Tetapkan URL Video</button>
+            <span style="font-size:0.78rem; letter-spacing:0.14em; color:var(--gold-roast); font-weight:700; text-transform:uppercase;">KopiKu8 Campaign</span>
+            <h4 style="font-size:1.4rem; font-weight:800;">Video kempen akan dikemas kini tidak lama lagi.</h4>
+            <p style="max-width:42ch; font-size:0.9rem; color:rgba(255,255,255,0.78);">Sementara itu, terokai promosi bermusim dan menu signature KopiKu8 di bawah.</p>
+            <a href="#promo" class="btn btn-white btn-sm">Lihat Promosi</a>
           </div>
         `;
-        document.getElementById('btnSetVideoNow').addEventListener('click', () => openAdmin('promo'));
       }
     });
 
@@ -1837,8 +1758,8 @@
     document.getElementById('btnModeSell').addEventListener('click', () => { ui.tradeMode = 'sell'; updateTradeEstimator(); });
     document.getElementById('lotInput').addEventListener('input', updateTradeEstimator);
     document.getElementById('btnSimulateOrder').addEventListener('click', () => {
-      const lots = document.getElementById('lotInput').value || 10;
-      toast(`Simulasi ${ui.tradeMode === 'buy' ? 'BELI' : 'JUAL'} ${lots} lot KPK8 direkodkan.`);
+      const lots = Math.min(10000, Math.max(1, parseInt(document.getElementById('lotInput').value || '10', 10) || 10));
+      toast(`Anggaran ${ui.tradeMode === 'buy' ? 'BELI' : 'JUAL'} ${lots} lot KPK8 dikira (simulasi sahaja).`);
     });
 
     // Chart hover tooltip
@@ -1865,7 +1786,7 @@
     });
     window.addEventListener('resize', drawStockChart);
 
-    // Franchise apply button
+    // Franchise apply button + honeypot check
     document.getElementById('franchiseGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-apply-franchise]');
       if (!btn) return;
@@ -1875,7 +1796,11 @@
 
     document.getElementById('franchiseForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      CMS.saveInquiry({
+      if (document.getElementById('inqWebsite').value) {
+        closeModal('franchiseModal');
+        return; // Silent drop for bots
+      }
+      Store.saveInquiryLocal({
         pakej: document.getElementById('inqPakej').value,
         nama: document.getElementById('inqNama').value,
         telefon: document.getElementById('inqTelefon').value,
@@ -1885,7 +1810,7 @@
       });
       e.target.reset();
       closeModal('franchiseModal');
-      toast('Permohonan francais anda berjaya direkodkan. Pasukan kami akan menghubungi anda.');
+      toast('Permohonan francais anda diterima. Pasukan kami akan menghubungi anda.');
     });
 
     // Outlet selector
@@ -1898,7 +1823,12 @@
 
     // Modal close buttons & backdrop click
     document.querySelectorAll('[data-close]').forEach((b) =>
-      b.addEventListener('click', () => closeModal(b.dataset.close))
+      b.addEventListener('click', () => {
+        closeModal(b.dataset.close);
+        if (b.dataset.close === 'accessModal' && window.location.hash === '#admin') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      })
     );
     document.querySelectorAll('.modal-backdrop').forEach((bg) =>
       bg.addEventListener('click', (e) => {
@@ -1906,20 +1836,28 @@
       })
     );
 
-    // Login form
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
+    // Discreet server-verified token form (no email/password stored in frontend)
+    document.getElementById('accessForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('loginEmail').value;
-      const pass = document.getElementById('loginPassword').value;
-      const err = document.getElementById('loginError');
-      if (CMS.login(email, pass)) {
-        err.style.display = 'none';
-        closeModal('loginModal');
-        toast('Log masuk admin berjaya.');
-        openAdmin(ui.adminTab);
-      } else {
-        err.textContent = 'Emel atau kata laluan tidak tepat. (Demo: admin@kopiku8.my / kopiku8admin)';
+      const err = document.getElementById('accessError');
+      const btn = document.getElementById('btnVerifyAccess');
+      const endpoint = document.getElementById('accessEndpoint').value.trim();
+      const token = document.getElementById('accessToken').value.trim();
+      err.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Mengesahkan...';
+      try {
+        await Store.verifyAndLogin(endpoint, token);
+        document.getElementById('accessToken').value = '';
+        closeModal('accessModal');
+        toast('Pengesahan pelayan berjaya.');
+        openAdmin('menu');
+      } catch (ex) {
+        err.textContent = ex.message || 'Pengesahan gagal.';
         err.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sahkan & Masuk';
       }
     });
 
@@ -1932,13 +1870,19 @@
     });
     document.getElementById('btnAdminClose').addEventListener('click', closeAdmin);
     document.getElementById('btnAdminLogout').addEventListener('click', () => {
-      CMS.logout();
+      Store.clearSession();
       closeAdmin();
-      toast('Anda telah log keluar daripada Admin CMS.');
+      toast('Sesi pengurusan ditamatkan.');
+    });
+
+    // Discreet #admin hash route check
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#admin') openAdmin('menu');
     });
   }
 
   // Boot
   bindEvents();
   renderAll();
+  if (window.location.hash === '#admin') openAdmin('menu');
 })();
